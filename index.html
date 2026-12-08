@@ -15,7 +15,8 @@
     <script>
       try {
         const stored = localStorage.getItem("color-scheme") || localStorage.getItem("theme");
-        const isDark = stored ? stored === "dark" : true;
+        const systemPrefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? true;
+        const isDark = stored ? stored === "dark" : systemPrefersDark;
         document.querySelector('meta[name="color-scheme"]').content = isDark ? "dark" : "light";
         if (isDark) {
           document.documentElement.classList.add("dark");

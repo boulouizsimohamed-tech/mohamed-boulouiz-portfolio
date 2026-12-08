@@ -1,110 +1,136 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { Sun, Moon } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { Moon, Sun } from 'lucide-react';
+
+function getInitialTheme() {
+  if (typeof window === 'undefined') return true;
+
+  try {
+    const stored = localStorage.getItem('color-scheme') || localStorage.getItem('theme');
+    if (stored === 'dark') return true;
+    if (stored === 'light') return false;
+  } catch {
+    // Storage may be unavailable; use the browser preference below.
+  }
+
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? true;
+}
+
+function applyTheme(dark) {
+  const root = document.documentElement;
+  const meta = document.querySelector('meta[name="color-scheme"]');
+
+  root.classList.toggle('dark', dark);
+  document.body.classList.toggle('dark', dark);
+  root.setAttribute('data-theme', dark ? 'dark' : 'light');
+  if (meta) meta.content = dark ? 'dark' : 'light';
+
+  try {
+    localStorage.setItem('color-scheme', dark ? 'dark' : 'light');
+    localStorage.setItem('theme', dark ? 'dark' : 'light');
+  } catch {
+    // The selected theme still applies for this session if storage is unavailable.
+  }
+}
 
 export default function ThemeToggle() {
-  const [isDark, setIsDark] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('color-scheme') || localStorage.getItem('theme');
-      if (stored === 'dark') return true;
-      if (stored === 'light') return false;
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-        return false;
-      }
-      return true;
-    }
-    return true;
-  });
-
-  const transitionOverlayRef = useRef(null);
-  const transitionAnimationRef = useRef(null);
-
-  const applyTheme = (dark) => {
-    const root = document.documentElement;
-    const body = document.body;
-    const meta = document.querySelector('meta[name="color-scheme"]');
-
-    if (dark) {
-      root.classList.add('dark');
-      body.classList.add('dark');
-      root.setAttribute('data-theme', 'dark');
-      if (meta) meta.content = 'dark';
-      try {
-        localStorage.setItem('color-scheme', 'dark');
-        localStorage.setItem('theme', 'dark');
-      } catch (e) {}
-    } else {
-      root.classList.remove('dark');
-      body.classList.remove('dark');
-      root.setAttribute('data-theme', 'light');
-      if (meta) meta.content = 'light';
-      try {
-        localStorage.setItem('color-scheme', 'light');
-        localStorage.setItem('theme', 'light');
-      } catch (e) {}
-    }
-  };
+  const [isDark, setIsDark] = useState(getInitialTheme);
+  const buttonRef = useRef(null);
+  const isTransitioningRef = useRef(false);
 
   useEffect(() => {
     applyTheme(isDark);
-    const overlay = document.createElement('div');
-    overlay.setAttribute('aria-hidden', 'true');
-    Object.assign(overlay.style, {
-      position: 'fixed',
-      inset: '0',
-      zIndex: '9999',
-      pointerEvents: 'none',
-      opacity: '0',
-      willChange: 'opacity'
-    });
-    document.body.appendChild(overlay);
-    transitionOverlayRef.current = overlay;
-
-    return () => {
-      transitionAnimationRef.current?.cancel();
-      overlay.remove();
-      transitionOverlayRef.current = null;
-    };
   }, []);
 
   const toggleTheme = () => {
+    if (isTransitioningRef.current) return;
+
     const targetDark = !isDark;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const overlay = transitionOverlayRef.current;
+    const supportsViewTransition = typeof document.startViewTransition === 'function';
 
-    if (!reduceMotion && overlay?.animate) {
-      // Cancel and restart without forcing a synchronous page reflow.
-      transitionAnimationRef.current?.cancel();
-      overlay.style.backgroundColor = isDark ? '#070709' : '#fafafa';
-      overlay.style.opacity = '1';
-      const animation = overlay.animate(
-        [{ opacity: 1 }, { opacity: 0 }],
-        { duration: 240, easing: 'ease-out', fill: 'forwards' }
-      );
-      transitionAnimationRef.current = animation;
-      animation.onfinish = () => {
-        overlay.style.opacity = '0';
-        transitionAnimationRef.current = null;
-        animation.cancel();
-      };
+    const commitThemeChange = () => {
+      flushSync(() => setIsDark(targetDark));
+      applyTheme(targetDark);
+    };
+
+    if (reduceMotion || !supportsViewTransition || !buttonRef.current) {
+      commitThemeChange();
+      return;
     }
 
-    applyTheme(targetDark);
-    setIsDark(targetDark);
+    const button = buttonRef.current;
+    const rect = button.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+    const root = document.documentElement;
+    const directionClass = targetDark ? 'to-dark' : 'to-light';
+
+    isTransitioningRef.current = true;
+    root.classList.add(directionClass);
+
+    let transition;
+    try {
+      transition = document.startViewTransition(commitThemeChange);
+    } catch {
+      root.classList.remove('to-dark', 'to-light');
+      isTransitioningRef.current = false;
+      commitThemeChange();
+      return;
+    }
+
+    transition.ready
+      .then(() => {
+        const clipPath = targetDark
+          ? [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`]
+          : [`circle(${endRadius}px at ${x}px ${y}px)`, `circle(0px at ${x}px ${y}px)`];
+        const pseudoElement = targetDark
+          ? '::view-transition-new(root)'
+          : '::view-transition-old(root)';
+
+        root.animate(
+          { clipPath },
+          {
+            duration: 500,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'both',
+            pseudoElement
+          }
+        );
+      })
+      .catch(() => {
+        // The browser may cancel a view transition during navigation.
+      });
+
+    transition.finished
+      .catch(() => {})
+      .finally(() => {
+        root.classList.remove('to-dark', 'to-light');
+        isTransitioningRef.current = false;
+      });
   };
 
   return (
     <button
+      ref={buttonRef}
       type="button"
       onClick={toggleTheme}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="group relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-zinc-200/90 dark:border-zinc-800/90 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md shadow-xs hover:border-zinc-400 dark:hover:border-zinc-600 text-zinc-800 dark:text-zinc-100 transition-all duration-200 active:scale-90 cursor-pointer select-none"
+      className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-zinc-200/90 bg-white/90 text-zinc-800 shadow-xs backdrop-blur-md transition-all duration-200 hover:border-zinc-400 active:scale-90 dark:border-zinc-800/90 dark:bg-zinc-900/90 dark:text-zinc-100 dark:hover:border-zinc-600"
     >
-      {isDark ? (
-        <Sun className="w-4 h-4 text-amber-400 transition-transform duration-300 group-hover:rotate-45 group-hover:scale-110" />
-      ) : (
-        <Moon className="w-4 h-4 text-zinc-800 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
-      )}
+      <Sun
+        aria-hidden="true"
+        className={`absolute h-4 w-4 text-amber-500 transition-all duration-300 group-hover:rotate-45 dark:text-amber-400 ${isDark ? 'rotate-0 scale-100 opacity-100' : 'rotate-90 scale-0 opacity-0'}`}
+      />
+      <Moon
+        aria-hidden="true"
+        className={`absolute h-4 w-4 text-zinc-800 transition-all duration-300 group-hover:-rotate-12 dark:text-zinc-100 ${isDark ? '-rotate-90 scale-0 opacity-0' : 'rotate-0 scale-100 opacity-100'}`}
+      />
     </button>
   );
 }
