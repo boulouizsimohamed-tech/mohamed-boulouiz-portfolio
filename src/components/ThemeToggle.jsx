@@ -15,8 +15,8 @@ export default function ThemeToggle() {
     return true;
   });
 
-  const isTransitioningRef = useRef(false);
-  const transitionTimeoutRef = useRef(null);
+  const transitionOverlayRef = useRef(null);
+  const transitionAnimationRef = useRef(null);
 
   const applyTheme = (dark) => {
     const root = document.documentElement;
@@ -46,28 +46,46 @@ export default function ThemeToggle() {
 
   useEffect(() => {
     applyTheme(isDark);
-    return () => window.clearTimeout(transitionTimeoutRef.current);
+    const overlay = document.createElement('div');
+    overlay.setAttribute('aria-hidden', 'true');
+    Object.assign(overlay.style, {
+      position: 'fixed',
+      inset: '0',
+      zIndex: '9999',
+      pointerEvents: 'none',
+      opacity: '0',
+      willChange: 'opacity'
+    });
+    document.body.appendChild(overlay);
+    transitionOverlayRef.current = overlay;
+
+    return () => {
+      transitionAnimationRef.current?.cancel();
+      overlay.remove();
+      transitionOverlayRef.current = null;
+    };
   }, []);
 
   const toggleTheme = () => {
-    if (isTransitioningRef.current) return;
-
     const targetDark = !isDark;
-    const root = document.documentElement;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const overlay = transitionOverlayRef.current;
 
-    if (!reduceMotion) {
-      isTransitioningRef.current = true;
-      root.style.setProperty('--theme-veil-color', isDark ? '#070709' : '#fafafa');
-      root.classList.remove('theme-switching');
-      // Restart the small opacity-only veil animation for each toggle.
-      void root.offsetWidth;
-      root.classList.add('theme-switching');
-      transitionTimeoutRef.current = window.setTimeout(() => {
-        root.classList.remove('theme-switching');
-        root.style.removeProperty('--theme-veil-color');
-        isTransitioningRef.current = false;
-      }, 260);
+    if (!reduceMotion && overlay?.animate) {
+      // Cancel and restart without forcing a synchronous page reflow.
+      transitionAnimationRef.current?.cancel();
+      overlay.style.backgroundColor = isDark ? '#070709' : '#fafafa';
+      overlay.style.opacity = '1';
+      const animation = overlay.animate(
+        [{ opacity: 1 }, { opacity: 0 }],
+        { duration: 240, easing: 'ease-out', fill: 'forwards' }
+      );
+      transitionAnimationRef.current = animation;
+      animation.onfinish = () => {
+        overlay.style.opacity = '0';
+        transitionAnimationRef.current = null;
+        animation.cancel();
+      };
     }
 
     applyTheme(targetDark);

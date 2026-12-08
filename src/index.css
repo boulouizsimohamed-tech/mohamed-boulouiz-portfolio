@@ -2,22 +2,6 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* A small opacity-only veil avoids capturing and animating the full page. */
-@keyframes theme-veil-fade {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-html.theme-switching::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  background: var(--theme-veil-color, #070709);
-  animation: theme-veil-fade 240ms ease-out both;
-}
-
 @layer base {
   html {
     scroll-behavior: smooth;
