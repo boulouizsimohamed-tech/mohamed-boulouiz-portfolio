@@ -119,11 +119,11 @@ export default function Navbar({ onOpenResume }) {
       {mobileMenuOpen && (
         <div 
           onClick={() => setMobileMenuOpen(false)}
-          className="fixed inset-0 top-[52px] sm:top-[60px] z-40 bg-black/60 backdrop-blur-md md:hidden animate-fade-in"
+          className="mobile-menu-overlay fixed inset-0 top-[52px] sm:top-[60px] z-40 bg-black/60 backdrop-blur-md md:hidden"
         >
           <div 
             onClick={(e) => e.stopPropagation()}
-            className="border-b border-zinc-200/90 dark:border-zinc-800/90 bg-white/95 dark:bg-[#0c0c10]/95 backdrop-blur-2xl px-5 pt-4 pb-6 shadow-2xl space-y-4 rounded-b-3xl"
+            className="mobile-menu-panel border-b border-zinc-200/90 dark:border-zinc-800/90 bg-white/95 dark:bg-[#0c0c10]/95 backdrop-blur-2xl px-5 pt-4 pb-6 shadow-2xl space-y-4 rounded-b-3xl"
           >
             {/* Navigation links */}
             <div className="flex flex-col space-y-1.5">
@@ -134,7 +134,8 @@ export default function Navbar({ onOpenResume }) {
                     key={link.name}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition-colors"
+                    style={{ '--menu-item-index': navLinks.indexOf(link) }}
+                    className="mobile-menu-item flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       <div className="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
