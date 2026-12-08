@@ -35,14 +35,13 @@ function applyTheme(dark) {
 
 export default function ThemeToggle() {
   const [isDark, setIsDark] = useState(getInitialTheme);
-  const buttonRef = useRef(null);
   const isTransitioningRef = useRef(false);
 
   useEffect(() => {
     applyTheme(isDark);
   }, []);
 
-  const toggleTheme = () => {
+  const toggleTheme = (e) => {
     if (isTransitioningRef.current) return;
 
     const targetDark = !isDark;
@@ -54,15 +53,19 @@ export default function ThemeToggle() {
       applyTheme(targetDark);
     };
 
-    if (reduceMotion || !supportsViewTransition || !buttonRef.current) {
+    if (reduceMotion || !supportsViewTransition) {
       commitThemeChange();
       return;
     }
 
-    const button = buttonRef.current;
-    const rect = button.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
+    // Measure the tapped button synchronously, before React releases currentTarget.
+    const rect = e.currentTarget.getBoundingClientRect();
+    const offsetX = window.visualViewport?.offsetLeft ?? 0;
+    const offsetY = window.visualViewport?.offsetTop ?? 0;
+    const hasVisibleRect = rect.width > 0 && rect.height > 0;
+    // Use the same viewport coordinate space for the center and pointer fallback.
+    const x = (hasVisibleRect ? rect.left + rect.width / 2 : e.clientX) + offsetX;
+    const y = (hasVisibleRect ? rect.top + rect.height / 2 : e.clientY) + offsetY;
     const endRadius = Math.hypot(
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
@@ -97,7 +100,7 @@ export default function ThemeToggle() {
           {
             duration: 850,
             easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-            fill: 'both',
+            fill: 'forwards',
             pseudoElement
           }
         );
@@ -116,7 +119,6 @@ export default function ThemeToggle() {
 
   return (
     <button
-      ref={buttonRef}
       type="button"
       onClick={toggleTheme}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
