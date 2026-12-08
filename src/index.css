@@ -154,9 +154,51 @@ html.theme-transitioning *::after {
 
 /* Premium Card Hover Effect */
 .premium-card {
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.55s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, background-color 0.35s ease;
+  transform: translateZ(0);
 }
 
 .premium-card:hover {
-  transform: translateY(-4px) scale(1.005);
+  transform: translateY(-7px) scale(1.008);
+  box-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.32);
+}
+
+@keyframes ambient-drift {
+  0%, 100% { transform: translate3d(-50%, -50%, 0) scale(1); }
+  50% { transform: translate3d(-48%, -53%, 0) scale(1.08); }
+}
+
+@keyframes card-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-ambient-drift {
+  animation: ambient-drift 12s ease-in-out infinite;
+}
+
+.project-card-enter {
+  animation: card-enter 420ms ease both;
+}
+
+/* Consistent, tactile feedback for interactive elements. */
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled), a {
+  transition-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+::selection {
+  background: rgb(245 158 11 / 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -81,9 +81,10 @@ export default function Projects() {
         {/* Projects Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {filteredProjects.map((project, idx) => (
-            <ScrollReveal key={project.id} direction="up" delay={idx * 150} className="h-full">
+            <ScrollReveal key={project.id} direction="up" delay={idx * 90} className="h-full">
               <article
-                className="group rounded-3xl border border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/30 p-6 sm:p-7 flex flex-col justify-between hover:border-zinc-400 dark:hover:border-zinc-600 transition-all duration-300 hover:shadow-2xl premium-card h-full"
+                style={{ animationDelay: `${Math.min(idx * 55, 330)}ms` }}
+                className="project-card-enter group rounded-3xl border border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/30 p-6 sm:p-7 flex flex-col justify-between hover:border-zinc-400 dark:hover:border-zinc-600 transition-all duration-300 hover:shadow-2xl premium-card h-full"
               >
               <div>
                 {/* Visual Preview / Mockup */}

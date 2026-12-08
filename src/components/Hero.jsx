@@ -49,7 +49,7 @@ export default function Hero({ onOpenResume }) {
   return (
     <section className="relative pt-20 pb-12 sm:pt-24 sm:pb-16 lg:pt-24 lg:pb-20 min-h-[calc(100vh-4.5rem)] flex items-center overflow-hidden bg-grid-pattern">
       {/* Ambient background glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[500px] h-[250px] sm:h-[300px] bg-gradient-to-tr from-amber-500/10 via-emerald-500/10 to-cyan-500/10 blur-3xl pointer-events-none -z-10 rounded-full" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[500px] h-[250px] sm:h-[300px] bg-gradient-to-tr from-amber-500/10 via-emerald-500/10 to-cyan-500/10 blur-3xl pointer-events-none -z-10 rounded-full animate-ambient-drift" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
@@ -165,7 +165,7 @@ export default function Hero({ onOpenResume }) {
                   <img
                     src="/avatar.jpg"
                     alt="Mohamed Boulouiz"
-                    className="w-full h-auto aspect-3/4 object-cover object-top grayscale hover:grayscale-0 transition-all duration-500"
+                    className="w-full h-auto aspect-3/4 object-cover object-top grayscale hover:grayscale-0 hover:scale-[1.035] transition-all duration-700"
                     loading="eager"
                     fetchPriority="high"
                   />
