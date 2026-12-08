@@ -71,13 +71,13 @@ export default function ThemeToggle() {
     const directionClass = targetDark ? 'to-dark' : 'to-light';
 
     isTransitioningRef.current = true;
-    root.classList.add(directionClass);
+    root.classList.add('theme-transitioning', directionClass);
 
     let transition;
     try {
       transition = document.startViewTransition(commitThemeChange);
     } catch {
-      root.classList.remove('to-dark', 'to-light');
+      root.classList.remove('theme-transitioning', 'to-dark', 'to-light');
       isTransitioningRef.current = false;
       commitThemeChange();
       return;
@@ -95,8 +95,8 @@ export default function ThemeToggle() {
         root.animate(
           { clipPath },
           {
-            duration: 500,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            duration: 850,
+            easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
             fill: 'both',
             pseudoElement
           }
@@ -109,7 +109,7 @@ export default function ThemeToggle() {
     transition.finished
       .catch(() => {})
       .finally(() => {
-        root.classList.remove('to-dark', 'to-light');
+        root.classList.remove('theme-transitioning', 'to-dark', 'to-light');
         isTransitioningRef.current = false;
       });
   };

@@ -12,12 +12,19 @@
   height: 100%;
   animation: none;
   mix-blend-mode: normal;
+  display: block;
 }
 
 html.to-dark::view-transition-old(root) { z-index: 1; }
 html.to-dark::view-transition-new(root) { z-index: 9999; }
 html.to-light::view-transition-new(root) { z-index: 1; }
 html.to-light::view-transition-old(root) { z-index: 9999; }
+
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition: none !important;
+}
 
 @layer base {
   html {
