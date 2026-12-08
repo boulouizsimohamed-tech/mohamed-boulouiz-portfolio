@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { flushSync } from 'react-dom';
 import { Sun, Moon } from 'lucide-react';
 
 export default function ThemeToggle() {
@@ -16,8 +15,8 @@ export default function ThemeToggle() {
     return true;
   });
 
-  const buttonRef = useRef(null);
   const isTransitioningRef = useRef(false);
+  const transitionTimeoutRef = useRef(null);
 
   const applyTheme = (dark) => {
     const root = document.documentElement;
@@ -47,84 +46,36 @@ export default function ThemeToggle() {
 
   useEffect(() => {
     applyTheme(isDark);
+    return () => window.clearTimeout(transitionTimeoutRef.current);
   }, []);
 
-  const toggleTheme = (e) => {
+  const toggleTheme = () => {
     if (isTransitioningRef.current) return;
 
     const targetDark = !isDark;
+    const root = document.documentElement;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const commitThemeChange = () => {
-      flushSync(() => {
-        setIsDark(targetDark);
-      });
-      applyTheme(targetDark);
-    };
-
-    const supportsViewTransition =
-      typeof document !== 'undefined' &&
-      'startViewTransition' in document &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const targetEl = e?.currentTarget || buttonRef.current;
-
-    if (!supportsViewTransition || !targetEl) {
-      commitThemeChange();
-      return;
+    if (!reduceMotion) {
+      isTransitioningRef.current = true;
+      root.style.setProperty('--theme-veil-color', isDark ? '#070709' : '#fafafa');
+      root.classList.remove('theme-switching');
+      // Restart the small opacity-only veil animation for each toggle.
+      void root.offsetWidth;
+      root.classList.add('theme-switching');
+      transitionTimeoutRef.current = window.setTimeout(() => {
+        root.classList.remove('theme-switching');
+        root.style.removeProperty('--theme-veil-color');
+        isTransitioningRef.current = false;
+      }, 260);
     }
 
-    isTransitioningRef.current = true;
-    const root = document.documentElement;
-    const directionClass = targetDark ? 'to-dark' : 'to-light';
-
-    const rect = targetEl.getBoundingClientRect();
-    const offsetX = window.visualViewport?.offsetLeft ?? 0;
-    const offsetY = window.visualViewport?.offsetTop ?? 0;
-    const hasRect = rect.width > 0 && rect.height > 0;
-
-    const x = hasRect ? rect.left + rect.width / 2 + offsetX : e.clientX;
-    const y = hasRect ? rect.top + rect.height / 2 + offsetY : e.clientY;
-
-    const endRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
-    );
-
-    root.classList.add('theme-transitioning', directionClass);
-
-    const transition = document.startViewTransition(() => {
-      commitThemeChange();
-    });
-
-    transition.ready
-      .then(() => {
-        const clipPath = targetDark
-          ? [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`]
-          : [`circle(${endRadius}px at ${x}px ${y}px)`, `circle(0px at ${x}px ${y}px)`];
-
-        root.animate(
-          { clipPath },
-          {
-            duration: 850,
-            easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-            fill: 'forwards',
-            pseudoElement: targetDark ? '::view-transition-new(root)' : '::view-transition-old(root)'
-          }
-        );
-      })
-      .catch(() => {
-        // Ignore aborted transition errors cleanly
-      });
-
-    transition.finished.finally(() => {
-      root.classList.remove('theme-transitioning', 'to-dark', 'to-light');
-      isTransitioningRef.current = false;
-    });
+    applyTheme(targetDark);
+    setIsDark(targetDark);
   };
 
   return (
     <button
-      ref={buttonRef}
       type="button"
       onClick={toggleTheme}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
