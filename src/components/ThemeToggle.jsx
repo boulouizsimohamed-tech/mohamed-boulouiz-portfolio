@@ -60,15 +60,17 @@ export default function ThemeToggle() {
 
     // Measure the tapped button synchronously, before React releases currentTarget.
     const rect = e.currentTarget.getBoundingClientRect();
-    const offsetX = window.visualViewport?.offsetLeft ?? 0;
-    const offsetY = window.visualViewport?.offsetTop ?? 0;
+    const rootRect = document.getElementById('root')?.getBoundingClientRect() ?? { left: 0, top: 0 };
     const hasVisibleRect = rect.width > 0 && rect.height > 0;
-    // Use the same viewport coordinate space for the center and pointer fallback.
-    const x = (hasVisibleRect ? rect.left + rect.width / 2 : e.clientX) + offsetX;
-    const y = (hasVisibleRect ? rect.top + rect.height / 2 : e.clientY) + offsetY;
+    // Both rectangles share viewport coordinates; subtract to get shell-local pixels.
+    const x = (hasVisibleRect ? rect.left + rect.width / 2 : e.clientX) - rootRect.left;
+    const y = (hasVisibleRect ? rect.top + rect.height / 2 : e.clientY) - rootRect.top;
+    // Cover the visible viewport in shell coordinates, including when scrolled.
+    const viewportLeft = -rootRect.left;
+    const viewportTop = -rootRect.top;
     const endRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
+      Math.max(Math.abs(x - viewportLeft), Math.abs(viewportLeft + window.innerWidth - x)),
+      Math.max(Math.abs(y - viewportTop), Math.abs(viewportTop + window.innerHeight - y))
     );
     const root = document.documentElement;
     const directionClass = targetDark ? 'to-dark' : 'to-light';
@@ -92,8 +94,8 @@ export default function ThemeToggle() {
           ? [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`]
           : [`circle(${endRadius}px at ${x}px ${y}px)`, `circle(0px at ${x}px ${y}px)`];
         const pseudoElement = targetDark
-          ? '::view-transition-new(root)'
-          : '::view-transition-old(root)';
+          ? '::view-transition-new(theme-shell)'
+          : '::view-transition-old(theme-shell)';
 
         root.animate(
           { clipPath },

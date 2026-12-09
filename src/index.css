@@ -2,23 +2,25 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Keep the browser's transition snapshots neutral; the toggle animates one layer. */
-::view-transition-group(root),
-::view-transition-old(root),
-::view-transition-new(root) {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+:root { view-transition-name: none; }
+#root { view-transition-name: theme-shell; }
+
+/* Preserve the browser's captured shell geometry, including its scroll offset. */
+::view-transition-group(theme-shell) {
+  animation: none;
+}
+
+::view-transition-old(theme-shell),
+::view-transition-new(theme-shell) {
   animation: none;
   mix-blend-mode: normal;
   display: block;
 }
 
-html.to-dark::view-transition-old(root) { z-index: 1; }
-html.to-dark::view-transition-new(root) { z-index: 9999; }
-html.to-light::view-transition-new(root) { z-index: 1; }
-html.to-light::view-transition-old(root) { z-index: 9999; }
+html.to-dark::view-transition-old(theme-shell) { z-index: 1; }
+html.to-dark::view-transition-new(theme-shell) { z-index: 9999; }
+html.to-light::view-transition-new(theme-shell) { z-index: 1; }
+html.to-light::view-transition-old(theme-shell) { z-index: 9999; }
 
 html.theme-transitioning *,
 html.theme-transitioning *::before,
