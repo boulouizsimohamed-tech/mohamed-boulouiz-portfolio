@@ -302,3 +302,19 @@ button:not(:disabled), a {
 }
 
 .energy-link .tech-path{stroke:var(--flow-a);opacity:.25;transition:opacity .35s,stroke-width .35s}.energy-link.is-linked .tech-path{stroke:var(--flow-a);opacity:.58;stroke-width:.5}.energy-link.is-dim{opacity:.56}.energy-link.is-dim .tech-path{opacity:.2}.energy-pulse{pointer-events:none}.motion-paused .energy-pulse{display:none}
+
+/* Final Technology Universe interaction polish */
+.tech-node.is-unrelated { opacity: .76; filter: saturate(.82); }
+.tech-node.is-unrelated .tech-node-label { color: #3f3f46; }
+.dark .tech-node.is-unrelated .tech-node-label { color: #e4e4e7; }
+.tech-node { cursor:pointer; }
+.tech-node:hover .tech-node-logo,.tech-node:focus-visible .tech-node-logo { transform:translateY(-1px) scale(1.08); }
+.tech-node-logo { transition:transform .22s ease,filter .22s ease; }
+.tech-node:focus-visible { outline:2px solid var(--node-color);outline-offset:3px; }
+.tech-controls button { min-height:30px;cursor:pointer;transition:transform .18s ease,border-color .18s ease,background-color .18s ease,color .18s ease; }
+.tech-controls button:hover { transform:translateY(-1px);border-color:var(--ambient-color); }
+.tech-controls button:active { transform:scale(.96); }
+.tech-controls button:focus-visible,.tech-related:focus-visible { outline:2px solid var(--ambient-color);outline-offset:2px; }
+.tech-details { border-color:color-mix(in srgb,var(--detail-color),transparent 68%);transition:border-color .4s ease,background .4s ease,box-shadow .4s ease; }
+.tech-details:focus-within { box-shadow:0 12px 40px -24px color-mix(in srgb,var(--detail-color),transparent 48%); }
+.motion-paused .tech-core-orbit,.motion-paused .tech-core-face,.motion-paused .tech-core-particle,.motion-paused .tech-core-reflection { animation-play-state:paused!important; }
