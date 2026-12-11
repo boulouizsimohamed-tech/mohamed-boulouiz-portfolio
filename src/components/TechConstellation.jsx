@@ -1,65 +1,76 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { skillCategories } from '../data/skills';
 import { projectsData } from '../data/projects';
 import ScrollReveal from './ScrollReveal';
 
-const nodes = [
-  { name: 'Flutter', x: 15, y: 28, category: 'mobile', projects: ['bo-music', 'bo-downloader'], description: 'Cross-platform mobile interfaces and native app experiences.' },
-  { name: 'Dart', x: 34, y: 17, category: 'mobile', projects: ['bo-music', 'bo-downloader'], description: 'Typed language powering Flutter applications.' },
-  { name: 'Python', x: 54, y: 29, category: 'backend', projects: ['bo-downloader'], description: 'Asynchronous backend services and media processing.' },
-  { name: 'FastAPI', x: 76, y: 17, category: 'backend', projects: ['bo-downloader'], description: 'Fast, typed API services for the downloader engine.' },
-  { name: 'Laravel', x: 83, y: 49, category: 'backend', projects: ['boulouiz-shop'], description: 'Backend architecture for full stack web products.' },
-  { name: 'MySQL', x: 66, y: 69, category: 'backend', projects: ['boulouiz-shop'], description: 'Relational data design and normalized commerce systems.' },
-  { name: 'React', x: 42, y: 55, category: 'frontend', projects: ['boulouiz-shop'], description: 'Component based interfaces for responsive products.' },
-  { name: 'Next.js', x: 28, y: 78, category: 'frontend', projects: ['boulouiz-shop'], description: 'Production ready web experiences and routing.' },
-  { name: 'UI/UX Design', x: 12, y: 61, category: 'design', projects: ['design-storefront'], description: 'High contrast visual systems, product flows, and merchandising.' },
+const technologies = [
+  { name: 'Flutter', category: 'mobile', color: '#54C5F8', logo: 'F', projects: ['bo-music', 'bo-downloader'], related: ['Dart'], x: 20, y: 26 },
+  { name: 'Dart', category: 'mobile', color: '#0175C2', logo: 'D', projects: ['bo-music', 'bo-downloader'], related: ['Flutter'], x: 39, y: 14 },
+  { name: 'Python', category: 'backend', color: '#FFD43B', logo: 'Py', projects: ['bo-downloader'], related: ['FastAPI'], x: 63, y: 14 },
+  { name: 'FastAPI', category: 'backend', color: '#009688', logo: 'API', projects: ['bo-downloader'], related: ['Python'], x: 81, y: 28 },
+  { name: 'Laravel', category: 'backend', color: '#FF2D20', logo: 'L', projects: ['boulouiz-shop'], related: ['MySQL'], x: 82, y: 69 },
+  { name: 'MySQL', category: 'backend', color: '#00758F', logo: 'SQL', projects: ['boulouiz-shop'], related: ['Laravel', 'Next.js'], x: 65, y: 84 },
+  { name: 'React', category: 'frontend', color: '#61DAFB', logo: '⚛', projects: ['boulouiz-shop'], related: ['Next.js'], x: 40, y: 84 },
+  { name: 'Next.js', category: 'frontend', color: '#A1A1AA', logo: 'N', projects: ['boulouiz-shop'], related: ['React', 'MySQL'], x: 18, y: 68 },
+  { name: 'UI/UX Design', category: 'design', color: '#C084FC', logo: '✳', projects: ['design-storefront'], related: ['React'], x: 12, y: 47 },
 ];
-
-const links = [[0,1],[1,2],[2,3],[2,4],[4,5],[5,6],[6,7],[7,8],[6,2],[0,8]];
+const categories = [{ id: 'all', label: 'All Technologies' }, { id: 'mobile', label: 'Mobile' }, { id: 'backend', label: 'Backend' }, { id: 'frontend', label: 'Frontend' }, { id: 'design', label: 'Design' }];
+const paths = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,0],[1,6],[2,5]];
+const skillIndex = skillCategories.flatMap((category) => category.skills.map((skill) => ({ ...skill, category: category.title })));
 
 export default function TechConstellation() {
-  const [active, setActive] = useState(0);
-  const skills = useMemo(() => skillCategories.flatMap((category) => category.skills), []);
-  const node = nodes[active];
-  const skill = skills.find((item) => item.name.toLowerCase().includes(node.name.toLowerCase()));
-  const related = node.projects.map((id) => projectsData.find((project) => project.id === id)).filter(Boolean);
+  const [selected, setSelected] = useState(0);
+  const [filter, setFilter] = useState('all');
+  const [zoom, setZoom] = useState(1);
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const sceneRef = useRef(null);
+  const reducedMotion = useMemo(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, []);
+  const active = technologies[selected];
+  const skill = skillIndex.find((item) => item.name === active.name);
+  const projectLinks = active.projects.map((id) => projectsData.find((project) => project.id === id)).filter(Boolean);
+  const connected = new Set([active.name, ...active.related]);
 
-  const focusProject = (projectId) => {
-    const target = document.getElementById(projectId);
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    else document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.05 });
+    if (sceneRef.current) observer.observe(sceneRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const pointerMove = (event) => {
+    if (reducedMotion || event.pointerType !== 'mouse') return;
+    const rect = sceneRef.current.getBoundingClientRect();
+    sceneRef.current.style.setProperty('--px', `${(event.clientX - rect.left) / rect.width - 0.5}`);
+    sceneRef.current.style.setProperty('--py', `${(event.clientY - rect.top) / rect.height - 0.5}`);
+  };
+  const reset = () => { setFilter('all'); setSelected(0); setZoom(1); };
+  const goToProject = (id) => document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+  const selectByKeyboard = (event, index) => {
+    let next = index;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % technologies.length;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index + technologies.length - 1) % technologies.length;
+    else return;
+    event.preventDefault(); setSelected(next); document.getElementById(`tech-node-${next}`)?.focus();
   };
 
-  return (
-    <ScrollReveal>
-      <section aria-labelledby="constellation-title" className="mb-16 overflow-hidden rounded-3xl border border-zinc-200 bg-white/75 p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/40 sm:p-7">
-        <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <p className="mb-2 font-mono-accent text-[10px] uppercase tracking-widest text-zinc-500 dark:text-zinc-400">Explore the system</p>
-            <h3 id="constellation-title" className="font-display text-xl font-extrabold tracking-tight text-zinc-950 dark:text-white sm:text-2xl">Interactive Tech Constellation</h3>
-            <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Explore the technologies behind my products and projects.</p>
-          </div>
-          <p className="text-[10px] text-zinc-500 dark:text-zinc-500">Select a node to see related work</p>
+  return <ScrollReveal><section aria-labelledby="constellation-title" className="tech-universe mb-16 overflow-hidden rounded-3xl border border-zinc-200 bg-white p-4 shadow-xl dark:border-zinc-800 dark:bg-[#090a0d] sm:p-7">
+    <header className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"><div><p className="mb-2 font-mono-accent text-[10px] uppercase tracking-[.2em] text-amber-600 dark:text-amber-400">Explore the system</p><h3 id="constellation-title" className="font-display text-2xl font-extrabold text-zinc-950 dark:text-white">Technology Universe</h3><p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">The tools and systems behind my work.</p></div>
+      <div className="flex flex-wrap items-center gap-1.5" aria-label="Filter technologies">{categories.map((item) => <button key={item.id} type="button" onClick={() => setFilter(item.id)} aria-pressed={filter === item.id} className={`rounded-full border px-3 py-1.5 text-[10px] transition ${filter === item.id ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'border-zinc-300 text-zinc-600 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-300'}`}>{item.label}</button>)}</div></header>
+    <div className="grid gap-4 lg:grid-cols-[1.45fr_.65fr]">
+      <div className={`tech-scene relative min-h-[390px] overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-[#07080b] sm:min-h-[460px] ${paused || !visible || reducedMotion ? 'motion-paused' : ''}`} ref={sceneRef} onPointerMove={pointerMove} style={{ '--zoom': zoom }}>
+        <div className="tech-stars" aria-hidden="true" />
+        <div className="tech-orbit tech-orbit-a" aria-hidden="true" /><div className="tech-orbit tech-orbit-b" aria-hidden="true" />
+        <div className="tech-map" style={{ transform: `scale(${zoom}) translate(calc(var(--px, 0) * -8px), calc(var(--py, 0) * -8px))` }}>
+          <svg className="tech-connections" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tech-link-gradient"><stop stopColor="#f59e0b"/><stop offset=".55" stopColor="#22d3ee"/><stop offset="1" stopColor="#a78bfa"/></linearGradient></defs>
+            {paths.map(([a,b],i) => { const from=technologies[a], to=technologies[b], midX=(from.x+to.x)/2, midY=(from.y+to.y)/2; const linked=connected.has(from.name)||connected.has(to.name); const path=`M${from.x} ${from.y} Q${midX + (50-midX)*.12} ${midY + (50-midY)*.12} ${to.x} ${to.y}`; return <g key={i} className={!linked?'is-dim':''}><path className="tech-path" d={path} />{!paused&&!reducedMotion&&visible&&<circle r=".75" fill="url(#tech-link-gradient)"><animateMotion dur={`${4+i%4}s`} repeatCount="indefinite" path={path} /></circle>}</g>; })}
+          </svg>
+          <div className="tech-core" aria-label="MB Core System"><div className="tech-core-orbit"/><div className="tech-core-face"><strong>MB</strong><span>CORE SYSTEM</span></div></div>
+          {technologies.map((node,index) => { const shown=filter==='all'||filter===node.category; const linked=connected.has(node.name); return <button id={`tech-node-${index}`} key={node.name} type="button" onClick={() => setSelected(index)} onFocus={() => setSelected(index)} onKeyDown={(event)=>selectByKeyboard(event,index)} aria-pressed={selected===index} aria-label={`${node.name}, ${skillIndex.find((item)=>item.name===node.name)?.level||'Technology'}`} className={`tech-node ${selected===index?'is-selected':''} ${!linked?'is-unrelated':''} ${!shown?'is-filtered-out':''}`} style={{'--node-x':`${node.x}%`,'--node-y':`${node.y}%`,'--node-color':node.color}}><span className="tech-node-logo" aria-hidden="true">{node.logo}</span><span className="tech-node-label">{node.name}</span></button>; })}
         </div>
-        <div className="grid items-center gap-5 lg:grid-cols-[1.35fr_.65fr]">
-          <div className="relative h-[260px] rounded-2xl bg-zinc-50/80 dark:bg-black/20 sm:h-[310px]" role="group" aria-label="Technology network">
-            <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <defs><linearGradient id="constellation-line"><stop stopColor="#f59e0b" stopOpacity=".5"/><stop offset="1" stopColor="#22d3ee" stopOpacity=".35"/></linearGradient></defs>
-              {links.map(([from, to]) => <line key={`${from}-${to}`} x1={nodes[from].x} y1={nodes[from].y} x2={nodes[to].x} y2={nodes[to].y} className={`constellation-line ${active === from || active === to ? 'is-active' : ''}`} />)}
-            </svg>
-            {nodes.map((item, index) => (
-              <button key={item.name} type="button" onClick={() => setActive(index)} onFocus={() => setActive(index)} aria-pressed={active === index} aria-label={`${item.name}, ${skillCategories.find((category) => category.id === item.category)?.title || 'Technology'}`} className={`constellation-node absolute -translate-x-1/2 -translate-y-1/2 rounded-full border px-2.5 py-1.5 text-[9px] font-semibold shadow-sm transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 sm:px-3 sm:text-[11px] ${active === index ? 'border-amber-500/70 bg-zinc-950 text-white shadow-amber-500/20 dark:bg-white dark:text-zinc-950' : 'border-zinc-300 bg-white/95 text-zinc-700 hover:border-cyan-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200'}`} style={{ left: `${item.x}%`, top: `${item.y}%` }}>{item.name}</button>
-            ))}
-          </div>
-          <div aria-live="polite" className="min-h-44 rounded-2xl border border-zinc-200 bg-zinc-50 p-5 dark:border-zinc-800 dark:bg-zinc-950/60">
-            <span className="font-mono-accent text-[10px] uppercase tracking-widest text-cyan-600 dark:text-cyan-400">{skill?.level || 'Core technology'}</span>
-            <h4 className="mt-2 font-display text-lg font-bold text-zinc-950 dark:text-white">{node.name}</h4>
-            <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{skill?.highlight || node.description}</p>
-            <p className="mt-4 text-[10px] font-semibold text-zinc-500 dark:text-zinc-400">RELATED PROJECTS</p>
-            <div className="mt-2 flex flex-wrap gap-2">{related.map((project) => <button key={project.id} type="button" onClick={() => focusProject(project.id)} className="rounded-full border border-zinc-300 px-2.5 py-1 text-[10px] font-medium text-zinc-700 transition hover:border-amber-500 hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:border-zinc-700 dark:text-zinc-200">{project.title}</button>)}</div>
-          </div>
-        </div>
-      </section>
-    </ScrollReveal>
-  );
+        <div className="tech-controls"><button type="button" aria-label="Zoom out" onClick={()=>setZoom((value)=>Math.max(.82,value-.08))}>−</button><button type="button" aria-label="Zoom in" onClick={()=>setZoom((value)=>Math.min(1.24,value+.08))}>+</button><button type="button" onClick={reset}>Reset view</button><button type="button" onClick={()=>setPaused((value)=>!value)} aria-pressed={paused}>{paused?'Resume':'Pause'} motion</button></div>
+        <span className="sr-only" aria-live="polite">{visible?'Technology universe active':'Technology universe paused offscreen'}</span>
+      </div>
+      <aside key={active.name} aria-live="polite" className="tech-details" style={{'--detail-color':active.color}}><div className="tech-detail-logo" aria-hidden="true">{active.logo}</div><span className="font-mono-accent text-[10px] uppercase tracking-widest text-zinc-500">{skill?.category||'Technology'} · {skill?.level||'Core'}</span><h4 className="mt-2 font-display text-xl font-extrabold text-zinc-950 dark:text-white">{active.name}</h4><p className="mt-2 min-h-14 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{skill?.highlight||'Technology used across my product work.'}</p><p className="mt-4 text-[10px] font-semibold tracking-widest text-zinc-500">CONNECTED TECHNOLOGIES</p><div className="mt-2 flex flex-wrap gap-1.5">{active.related.map((name)=><button key={name} type="button" onClick={()=>setSelected(technologies.findIndex((node)=>node.name===name))} className="tech-related">{name}</button>)}</div><p className="mt-5 text-[10px] font-semibold tracking-widest text-zinc-500">RELATED PROJECTS</p><div className="mt-2 flex flex-wrap gap-2">{projectLinks.map((project)=><button key={project.id} type="button" onClick={()=>goToProject(project.id)} className="tech-related">{project.title} ↗</button>)}</div></aside>
+    </div>
+  </section></ScrollReveal>;
 }
