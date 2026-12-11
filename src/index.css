@@ -300,3 +300,5 @@ button:not(:disabled), a {
     transition-duration: 0.01ms !important;
   }
 }
+
+.energy-link .tech-path{stroke:var(--flow-a);opacity:.25;transition:opacity .35s,stroke-width .35s}.energy-link.is-linked .tech-path{stroke:var(--flow-a);opacity:.58;stroke-width:.5}.energy-link.is-dim{opacity:.56}.energy-link.is-dim .tech-path{opacity:.2}.energy-pulse{pointer-events:none}.motion-paused .energy-pulse{display:none}
