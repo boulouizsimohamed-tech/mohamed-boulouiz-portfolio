@@ -2,6 +2,22 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { skillCategories } from '../data/skills';
 import { projectsData } from '../data/projects';
 import ScrollReveal from './ScrollReveal';
+import { PenTool } from 'lucide-react';
+
+function TechnologyIcon({ name, size = 24, color }) {
+  if (name === 'UI/UX Design') return <PenTool size={size} strokeWidth={1.8} aria-hidden="true" style={{ color }} />;
+  const shapes = {
+    Flutter: <><path d="M7 24 25 6h14L14 31z"/><path d="m23 25 7-7 11 11-7 7z" opacity=".65"/></>,
+    Dart: <><path d="M9 15 20 5h21v21L29 39 9 19z"/><path d="M20 5v15h21" fill="none" stroke="white" strokeWidth="3"/></>,
+    Python: <><path d="M23 5c-9 0-9 4-9 9v6h13v3H9c-5 0-7 4-7 9s3 9 8 9h6v-8c0-5 4-8 9-8h9V14c0-6-4-9-11-9Zm-5 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z" fill="#3776AB"/><path d="M25 43c9 0 9-4 9-9v-6H21v-3h17c5 0 7-4 7-9s-3-9-8-9h-6v8c0 5-4 8-9 8h-9v8c0 6 4 9 12 9Zm5-5a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z" fill="#FFD43B"/></>,
+    FastAPI: <path d="M24 4 5 42h14l5-10 5 10h14L24 4Zm0 14 8 17h-6l-2-6-3 6h-6z"/>,
+    Laravel: <><path d="m8 8 12 7v13L8 35l-6-4V13zm0 5-3 2v13l3 2 7-4v-9zm14 3 10-6 14 8v13l-12 7-10-6V16z"/><path d="m27 19 10-5 9 5v10l-10 5-9-5z" fill="none" stroke="currentColor" strokeWidth="2"/></>,
+    MySQL: <><path d="M8 31c8-12 14-20 23-18 4 1 6 5 8 9-4-3-7-4-10-3-7 2-10 11-17 16-4 3-8 3-12 1 3 0 6-2 8-5Z"/><path d="M28 17c3-5 8-7 13-5m-5 3c4 0 7 2 9 5M9 32c-2 4-1 7 2 9" fill="none" stroke="currentColor" strokeWidth="2"/></>,
+    React: <><g fill="none" stroke="currentColor" strokeWidth="2"><ellipse cx="24" cy="24" rx="21" ry="8"/><ellipse cx="24" cy="24" rx="21" ry="8" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="21" ry="8" transform="rotate(120 24 24)"/></g><circle cx="24" cy="24" r="3.5"/></>,
+    'Next.js': <><path d="M8 36V12h5l13 16V12h5v24h-5L13 20v16z"/><path d="M34 12h6v19h-6zm3 22a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></>
+  };
+  return <svg width={size} height={size} viewBox="0 0 48 48" fill="currentColor" aria-hidden="true" style={{ color }}>{shapes[name]}</svg>;
+}
 
 const technologies = [
   { name: 'Flutter', category: 'mobile', color: '#54C5F8', logo: 'F', projects: ['bo-music', 'bo-downloader'], related: ['Dart'], x: 20, y: 26 },
@@ -75,7 +91,7 @@ export default function TechConstellation() {
           <svg className="tech-connections" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tech-link-gradient"><stop stopColor="#f59e0b"/><stop offset=".55" stopColor="#22d3ee"/><stop offset="1" stopColor="#a78bfa"/></linearGradient></defs>
             {paths.map(([a,b],i) => { const from=technologies[a], to=technologies[b], midX=(from.x+to.x)/2, midY=(from.y+to.y)/2; const linked=connected.has(from.name)||connected.has(to.name); const path=`M${from.x} ${from.y} Q${midX + (50-midX)*.12} ${midY + (50-midY)*.12} ${to.x} ${to.y}`; return <g key={i} className={!linked?'is-dim':''}><path className="tech-path" d={path} />{!paused&&!reducedMotion&&visible&&<circle r=".75" fill="url(#tech-link-gradient)"><animateMotion dur={`${4+i%4}s`} repeatCount="indefinite" path={path} /></circle>}</g>; })}
           </svg>
-          <div className="tech-core" aria-label="MB Core System"><div className="tech-core-orbit"/><div className="tech-core-face"><strong>MB</strong><span>CORE SYSTEM</span></div></div>
+          <div className="tech-core" aria-label="MB Core System" style={{ '--core-accent': active.color }}><div className="tech-core-orbit tech-core-orbit-inner"/><div className="tech-core-orbit tech-core-orbit-outer"/><i className="tech-core-particle tech-core-particle-a"/><i className="tech-core-particle tech-core-particle-b"/><div className="tech-core-face"><strong>MB</strong><span>CORE SYSTEM</span><i className="tech-core-reflection"/></div></div>
           {technologies.map((node,index) => { const shown=filter==='all'||filter===node.category; const linked=connected.has(node.name); return <button id={`tech-node-${index}`} key={node.name} type="button" onClick={() => setSelected(index)} onFocus={() => setSelected(index)} onKeyDown={(event)=>selectByKeyboard(event,index)} aria-pressed={selected===index} aria-label={`${node.name}, ${skillIndex.find((item)=>item.name===node.name)?.level||'Technology'}`} className={`tech-node ${selected===index?'is-selected':''} ${!linked?'is-unrelated':''} ${!shown?'is-filtered-out':''}`} style={{'--node-x':`${node.x}%`,'--node-y':`${node.y}%`,'--node-color':node.color}}><span className="tech-node-logo" aria-hidden="true">{node.logo}</span><span className="tech-node-label">{node.name}</span></button>; })}
         </div>
         <div className="tech-controls"><button type="button" aria-label="Zoom out" onClick={()=>setZoom((value)=>Math.max(.82,value-.08))}>−</button><button type="button" aria-label="Zoom in" onClick={()=>setZoom((value)=>Math.min(1.24,value+.08))}>+</button><button type="button" onClick={reset}>Reset view</button><button type="button" onClick={()=>setPaused((value)=>!value)} aria-pressed={paused}>{paused?'Resume':'Pause'} motion</button></div>
