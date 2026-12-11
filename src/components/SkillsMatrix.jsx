@@ -9,6 +9,7 @@ import {
 import { skillCategories } from '../data/skills';
 import ScrollReveal from './ScrollReveal';
 import TechConstellation from './TechConstellation';
+import TechnologyIcon from './TechnologyIcon';
 
 // Icon mapping helper
 const iconMap = {
@@ -154,7 +155,9 @@ export default function SkillsMatrix() {
                         <div className="flex items-start justify-between gap-3 mb-2">
                           <div className="flex items-center gap-2.5">
                             <div className="p-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 group-hover:scale-110 transition-transform">
-                              <SkillIcon className="w-4 h-4" />
+                              {['Flutter', 'Dart', 'Python', 'FastAPI', 'Laravel', 'MySQL', 'React', 'Next.js'].includes(skill.name)
+                                ? <TechnologyIcon name={skill.name} size={20} />
+                                : <SkillIcon className="w-4 h-4" />}
                             </div>
                             <span className="font-display font-semibold text-sm text-zinc-900 dark:text-white">
                               {skill.name}
