@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { skillCategories } from '../data/skills';
 import ScrollReveal from './ScrollReveal';
+import TechConstellation from './TechConstellation';
 
 // Icon mapping helper
 const iconMap = {
@@ -48,6 +49,8 @@ export default function SkillsMatrix() {
   return (
     <section id="skills" className="py-24 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#070709] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <TechConstellation />
         
         {/* Section Header */}
         <ScrollReveal direction="up" delay={100}>

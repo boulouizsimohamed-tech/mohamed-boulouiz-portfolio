@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ArrowDown, ArrowUpRight, Sparkles, MapPin, Download, CheckCircle2, Terminal, Smartphone, Layout, Palette } from 'lucide-react';
 import { profileData } from '../data/profile';
 import ScrollReveal from './ScrollReveal';
+import HolographicProfileCard from './HolographicProfileCard';
 
 const TYPEWRITER_PHRASES = [
   'Mohamed Boulouiz.',
@@ -155,7 +156,8 @@ export default function Hero({ onOpenResume }) {
           {/* Right Column: High-Contrast Portrait & Tech Cluster */}
           <div className="lg:col-span-5 flex justify-center lg:justify-end lg:pt-1">
             <ScrollReveal direction="left" delay={200} className="w-full flex justify-center lg:justify-end">
-              <div className="relative w-full max-w-[340px] sm:max-w-[390px] lg:max-w-[420px]">
+              <HolographicProfileCard />
+              <div className="hidden">
                 
                 {/* Outer decorative ring */}
                 <div className="absolute -inset-1 rounded-3xl bg-gradient-to-b from-zinc-300 via-zinc-200 to-transparent dark:from-zinc-700 dark:via-zinc-800 dark:to-transparent opacity-70 blur-xs" />
