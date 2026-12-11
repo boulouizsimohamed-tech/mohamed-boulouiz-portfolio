@@ -17,6 +17,17 @@ const technologies = [
 const categories = [{ id: 'all', label: 'All Technologies' }, { id: 'mobile', label: 'Mobile' }, { id: 'backend', label: 'Backend' }, { id: 'frontend', label: 'Frontend' }, { id: 'design', label: 'Design' }];
 const paths = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,0],[1,6],[2,5]];
 const skillIndex = skillCategories.flatMap((category) => category.skills.map((skill) => ({ ...skill, category: category.title })));
+const useCases = {
+  Flutter: 'Cross-platform app development and custom mobile interfaces for BO Music and BO Downloader.',
+  Dart: 'Async application logic and streams across my Flutter apps.',
+  Python: 'Backend media processing and automation for BO Downloader.',
+  FastAPI: 'Async REST endpoints serving the BO Downloader mobile client.',
+  Laravel: 'Backend framework knowledge from my web development skill set.',
+  MySQL: 'Relational data modeling and normalized e-commerce data for BOULOUIZ SHOP.',
+  React: 'Reusable interactive interfaces, including this portfolio.',
+  'Next.js': 'Web application routing and storefront frontend for BOULOUIZ SHOP.',
+  'UI/UX Design': 'User journeys, visual systems, and digital asset merchandising.'
+};
 
 export default function TechConstellation() {
   const [selected, setSelected] = useState(0);
@@ -53,7 +64,7 @@ export default function TechConstellation() {
     event.preventDefault(); setSelected(next); document.getElementById(`tech-node-${next}`)?.focus();
   };
 
-  return <ScrollReveal><section aria-labelledby="constellation-title" className="tech-universe mb-16 overflow-hidden rounded-3xl border border-zinc-200 bg-white p-4 shadow-xl dark:border-zinc-800 dark:bg-[#090a0d] sm:p-7">
+  return <ScrollReveal><section aria-labelledby="constellation-title" style={{ '--ambient-color': active.color }} className="tech-universe mb-16 overflow-hidden rounded-3xl border border-zinc-200 bg-white p-4 shadow-xl dark:border-zinc-800 dark:bg-[#090a0d] sm:p-7">
     <header className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"><div><p className="mb-2 font-mono-accent text-[10px] uppercase tracking-[.2em] text-amber-600 dark:text-amber-400">Explore the system</p><h3 id="constellation-title" className="font-display text-2xl font-extrabold text-zinc-950 dark:text-white">Technology Universe</h3><p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">The tools and systems behind my work.</p></div>
       <div className="flex flex-wrap items-center gap-1.5" aria-label="Filter technologies">{categories.map((item) => <button key={item.id} type="button" onClick={() => setFilter(item.id)} aria-pressed={filter === item.id} className={`rounded-full border px-3 py-1.5 text-[10px] transition ${filter === item.id ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'border-zinc-300 text-zinc-600 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-300'}`}>{item.label}</button>)}</div></header>
     <div className="grid gap-4 lg:grid-cols-[1.45fr_.65fr]">
@@ -70,7 +81,7 @@ export default function TechConstellation() {
         <div className="tech-controls"><button type="button" aria-label="Zoom out" onClick={()=>setZoom((value)=>Math.max(.82,value-.08))}>−</button><button type="button" aria-label="Zoom in" onClick={()=>setZoom((value)=>Math.min(1.24,value+.08))}>+</button><button type="button" onClick={reset}>Reset view</button><button type="button" onClick={()=>setPaused((value)=>!value)} aria-pressed={paused}>{paused?'Resume':'Pause'} motion</button></div>
         <span className="sr-only" aria-live="polite">{visible?'Technology universe active':'Technology universe paused offscreen'}</span>
       </div>
-      <aside key={active.name} aria-live="polite" className="tech-details" style={{'--detail-color':active.color}}><div className="tech-detail-logo" aria-hidden="true">{active.logo}</div><span className="font-mono-accent text-[10px] uppercase tracking-widest text-zinc-500">{skill?.category||'Technology'} · {skill?.level||'Core'}</span><h4 className="mt-2 font-display text-xl font-extrabold text-zinc-950 dark:text-white">{active.name}</h4><p className="mt-2 min-h-14 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{skill?.highlight||'Technology used across my product work.'}</p><p className="mt-4 text-[10px] font-semibold tracking-widest text-zinc-500">CONNECTED TECHNOLOGIES</p><div className="mt-2 flex flex-wrap gap-1.5">{active.related.map((name)=><button key={name} type="button" onClick={()=>setSelected(technologies.findIndex((node)=>node.name===name))} className="tech-related">{name}</button>)}</div><p className="mt-5 text-[10px] font-semibold tracking-widest text-zinc-500">RELATED PROJECTS</p><div className="mt-2 flex flex-wrap gap-2">{projectLinks.map((project)=><button key={project.id} type="button" onClick={()=>goToProject(project.id)} className="tech-related">{project.title} ↗</button>)}</div></aside>
+      <aside key={active.name} aria-live="polite" className="tech-details" style={{'--detail-color':active.color}}><div className="tech-detail-logo" aria-hidden="true">{active.logo}</div><span className="font-mono-accent text-[10px] uppercase tracking-widest text-zinc-500">{skill?.category||'Technology'} · {skill?.level||'Core'}</span><h4 className="mt-2 font-display text-xl font-extrabold text-zinc-950 dark:text-white">{active.name}</h4><p className="mt-2 min-h-14 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{skill?.highlight||'Technology used across my product work.'}</p><p className="mt-4 text-[10px] font-semibold tracking-widest text-zinc-500">HOW I USE IT</p><p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{useCases[active.name]}</p><p className="mt-4 text-[10px] font-semibold tracking-widest text-zinc-500">CONNECTED TECHNOLOGIES</p><div className="mt-2 flex flex-wrap gap-1.5">{active.related.map((name)=><button key={name} type="button" onClick={()=>setSelected(technologies.findIndex((node)=>node.name===name))} className="tech-related">{name}</button>)}</div><p className="mt-4 text-[10px] font-semibold tracking-widest text-zinc-500">RELATED PROJECTS</p><div className="mt-2 flex flex-wrap gap-2">{projectLinks.map((project)=><button key={project.id} type="button" onClick={()=>goToProject(project.id)} className="tech-related">{project.title} ↗</button>)}</div></aside>
     </div>
   </section></ScrollReveal>;
 }
