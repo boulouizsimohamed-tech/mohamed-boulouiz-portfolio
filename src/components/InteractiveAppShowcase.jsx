@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowDownToLine, AudioLines, Captions, ChevronDown, Ellipsis, Heart,
-  ListMusic, ListPlus, Maximize2, Pause, Play, Repeat2, Shuffle,
+  ListMusic, ListPlus, Maximize2, Minimize2, Pause, Play, Repeat2, Shuffle,
   SkipBack, SkipForward, SlidersHorizontal, Smartphone, Volume2, VolumeX, X,
   Sparkles, WifiOff, Palette, MoveRight,
 } from 'lucide-react';
@@ -30,14 +30,14 @@ function PlayerInterface({ player, favorites, onToggleFavorite, playlistIds, onT
       <div className="bo-player-ambient" aria-hidden="true" />
       <div className="bo-status-bar"><span>9:41</span><span className="bo-status-icons"><span>● ●</span><span>▰</span><span>▰</span></span></div>
       <header className="bo-player-header">
-        <button type="button" className="bo-glass-button" aria-label="Collapse player" onClick={() => setPanel('Now playing')}><ChevronDown size={17} /></button>
+        <button type="button" className="bo-glass-button" aria-label="Open now playing details" onClick={() => setPanel('Now playing')}><ChevronDown size={17} /></button>
         <div className="bo-album-label"><span>FROM THE ALBUM</span><strong>BO SELECTS</strong></div>
-        <button type="button" className="bo-glass-button" aria-label="More options" onClick={() => setPanel('BO Music')}><Ellipsis size={19} /></button>
+        <button type="button" className="bo-glass-button" aria-label="Open BO Music options" onClick={() => setPanel('BO Music')}><Ellipsis size={19} /></button>
       </header>
 
       <div className="bo-player-content">
-        <div className="bo-artwork-wrap"><img className="bo-artwork" src={track.artwork} alt={`${track.title} original BO Music demo artwork`} /></div>
-        <div className="bo-track-copy"><span className="bo-artist">{track.artist}</span><h3>{track.title}</h3><span className="bo-quality"><AudioLines size={11} /> {track.quality}</span></div>
+        <div className="bo-artwork-wrap"><img key={track.id} className="bo-artwork" src={track.artwork} alt={`${track.title} original BO Music demo artwork`} /></div>
+        <div key={track.id} className="bo-track-copy"><span className="bo-artist">{track.artist}</span><h3>{track.title}</h3><span className="bo-quality"><AudioLines size={11} /> {track.quality}</span></div>
 
         <div className="bo-quick-actions">
           <QuickAction label="Like" Icon={Heart} active={Boolean(favorites[track.id])} onClick={() => onToggleFavorite(track.id)} />
@@ -63,7 +63,7 @@ function PlayerInterface({ player, favorites, onToggleFavorite, playlistIds, onT
           <button type="button" className="bo-volume-icon" aria-label={isMuted ? 'Unmute audio' : 'Mute audio'} onClick={toggleMute}>{isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button>
           <input className="bo-volume-slider" aria-label="Playback volume" type="range" min="0" max="1" step="0.01" value={isMuted ? 0 : volume} onChange={(event) => setVolume(event.target.value)} style={{ '--volume-progress': `${(isMuted ? 0 : volume) * 100}%` }} />
           <span className="bo-volume-value">{Math.round((isMuted ? 0 : volume) * 100)}%</span>
-          <button type="button" className="bo-expand-icon" aria-label="Expand interactive demo" onClick={onExpand}><Maximize2 size={15} /></button>
+          <button type="button" className="bo-expand-icon" aria-label={expanded ? 'Close expanded demo' : 'Expand interactive demo'} onClick={onExpand}>{expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
         </div>
       </div>
       <div className="bo-gesture-bar" />
@@ -73,9 +73,11 @@ function PlayerInterface({ player, favorites, onToggleFavorite, playlistIds, onT
           <div className="bo-sheet-handle" /><div className="bo-sheet-heading"><strong>{panel}</strong><button type="button" aria-label="Close panel" onClick={() => setPanel('')}><X size={17} /></button></div>
           {panel === 'Queue' && tracks.map((item, index) => <button key={item.id} type="button" className={`bo-queue-item${index === trackIndex ? ' is-current' : ''}`} onClick={() => { selectTrack(index); setPanel(''); }}><img src={item.artwork} alt="" /><span><strong>{item.title}</strong><small>{item.artist}</small></span><span>{index === trackIndex ? 'NOW' : 'DEMO'}</span></button>)}
           {panel === 'Lyrics' && <p className="bo-sheet-copy">Instrumental track — no lyrics available.</p>}
+          {panel === 'Now playing' && <div className="bo-now-playing-card"><img src={track.artwork} alt="" /><div><strong>{track.title}</strong><small>{track.artist}</small><p>{track.description}</p></div></div>}
+          {panel === 'BO Music' && <div className="bo-menu-options"><button type="button" onClick={() => setPanel('Queue')}><ListMusic size={15} /> Playback queue</button><button type="button" onClick={() => setPanel('Playlist')}><ListPlus size={15} /> Demo playlist</button><button type="button" onClick={() => setPanel('Equalizer')}><SlidersHorizontal size={15} /> Sound equalizer</button></div>}
           {panel === 'Playlist' && <><p className="bo-sheet-copy">BO Demo Playlist · manage the original instrumental tracks in this listening list.</p>{tracks.map((item) => <label key={item.id} className="bo-playlist-item"><input type="checkbox" checked={playlistIds.includes(item.id)} onChange={() => onTogglePlaylistTrack(item.id)} /><img src={item.artwork} alt="" /><span><strong>{item.title}</strong><small>{item.artist}</small></span></label>)}</>}
           {panel === 'Equalizer' && <><p className="bo-sheet-copy">Audio filters are applied to the demo playback signal.</p><div className="bo-eq-options">{['Normal', 'Bass Boost', 'Vocal', 'Rock', 'Custom'].map((preset) => <button key={preset} type="button" aria-pressed={eqPreset === preset} className={eqPreset === preset ? 'is-selected' : ''} onClick={() => setEqPreset(preset)}>{preset}</button>)}</div>{eqPreset === 'Custom' && <div className="bo-eq-sliders">{['Bass', 'Low mids', 'High mids', 'Treble'].map((label, index) => <label key={label}><span>{label}</span><input type="range" min="-10" max="10" step="1" value={customEq[index]} onChange={(event) => setCustomEq((values) => values.map((value, item) => item === index ? Number(event.target.value) : value))} /><small>{customEq[index]} dB</small></label>)}</div>}</>}
-          {panel !== 'Queue' && panel !== 'Lyrics' && panel !== 'Playlist' && panel !== 'Equalizer' && <p className="bo-sheet-copy">Explore {track.title} in BO Music.</p>}
+          {panel === 'Now playing' && <button type="button" className="bo-sheet-return" onClick={() => setPanel('')}>Return to player</button>}
         </div>
       </div>}
     </div>
@@ -139,9 +141,17 @@ export default function InteractiveAppShowcase() {
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    const close = () => setExpanded(false);
+    const restoreFocus = () => {
+      document.body.style.overflow = document.body.dataset.boDemoPreviousOverflow || '';
+      delete document.body.dataset.boDemoPreviousOverflow;
+      openerRef.current?.focus?.();
+    };
+    const close = () => { restoreFocus(); setExpanded(false); };
     dialog.addEventListener('close', close);
-    return () => dialog.removeEventListener('close', close);
+    return () => {
+      dialog.removeEventListener('close', close);
+      restoreFocus();
+    };
   }, []);
 
   const toggleFavorite = (id) => setFavorites((saved) => ({ ...saved, [id]: !saved[id] }));

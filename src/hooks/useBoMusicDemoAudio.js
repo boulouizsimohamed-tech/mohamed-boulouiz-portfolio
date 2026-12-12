@@ -54,6 +54,8 @@ export default function useBoMusicDemoAudio() {
           filter.Q.value = index === 0 || index === 3 ? 0.7 : 0.9;
           return filter;
         });
+        const gains = eqPreset === 'Custom' ? customEq : EQ_SETTINGS[eqPreset] || EQ_SETTINGS.Normal;
+        filters.forEach((filter, index) => { filter.gain.value = gains[index]; });
         source.connect(filters[0]);
         filters.forEach((filter, index) => filter.connect(filters[index + 1] || context.destination));
         audioContextRef.current = context;
@@ -64,7 +66,7 @@ export default function useBoMusicDemoAudio() {
       }
     }
     if (audioContextRef.current?.state === 'suspended') await audioContextRef.current.resume();
-  }, []);
+  }, [eqPreset, customEq]);
 
   const play = useCallback(async () => {
     const audio = audioRef.current;
