@@ -47,22 +47,22 @@ function PlayerInterface({ player, favorites, onToggleFavorite, playlistIds, onT
           <QuickAction label="Queue" Icon={ListMusic} onClick={() => setPanel('Queue')} />
         </div>
 
-        <WaveformSeekbar trackId={track.id} currentTime={currentTime} duration={duration} accent={track.accent} onSeek={seek} />
-        <div className="bo-audio-message" role="status">{error || (isLoading ? 'Loading original demo audio…' : '')}</div>
-
-        <div className="bo-transport">
-          <button type="button" aria-label={`Repeat ${repeatMode}`} aria-pressed={repeatMode !== 'off'} className={`bo-icon-control${repeatMode !== 'off' ? ' is-active' : ''}`} onClick={cycleRepeat}><Repeat2 size={17} />{repeatMode === 'one' && <small>1</small>}</button>
-          <button type="button" aria-label="Previous track" className="bo-icon-control" onClick={previous}><SkipBack size={20} fill="currentColor" /></button>
-          <button type="button" aria-label={isPlaying ? 'Pause demo' : 'Play demo'} className="bo-main-play" onClick={togglePlay} disabled={isLoading && !duration}>{isPlaying ? <Pause size={23} fill="currentColor" /> : <Play size={23} fill="currentColor" />}</button>
-          <button type="button" aria-label="Next track" className="bo-icon-control" onClick={next}><SkipForward size={20} fill="currentColor" /></button>
-          <button type="button" aria-label="Shuffle" aria-pressed={shuffle} className={`bo-icon-control${shuffle ? ' is-active' : ''}`} onClick={toggleShuffle}><Shuffle size={17} /></button>
-        </div>
-
-        <div className="bo-volume-row">
-          <button type="button" className="bo-volume-icon" aria-label={isMuted ? 'Unmute audio' : 'Mute audio'} onClick={toggleMute}>{isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button>
-          <input className="bo-volume-slider" aria-label="Playback volume" type="range" min="0" max="1" step="0.01" value={isMuted ? 0 : volume} onChange={(event) => setVolume(event.target.value)} style={{ '--volume-progress': `${(isMuted ? 0 : volume) * 100}%` }} />
-          <span className="bo-volume-value">{Math.round((isMuted ? 0 : volume) * 100)}%</span>
-          <button type="button" className="bo-expand-icon" aria-label={expanded ? 'Close expanded demo' : 'Expand interactive demo'} onClick={onExpand}>{expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
+        <div className="bo-playback-controls">
+          <WaveformSeekbar trackId={track.id} currentTime={currentTime} duration={duration} accent={track.accent} onSeek={seek} />
+          <div className="bo-audio-message" role="status">{error || (isLoading ? 'Loading original demo audio…' : '')}</div>
+          <div className="bo-transport">
+            <button type="button" aria-label={`Repeat ${repeatMode}`} aria-pressed={repeatMode !== 'off'} className={`bo-icon-control${repeatMode !== 'off' ? ' is-active' : ''}`} onClick={cycleRepeat}><Repeat2 size={17} />{repeatMode === 'one' && <small>1</small>}</button>
+            <button type="button" aria-label="Previous track" className="bo-icon-control" onClick={previous}><SkipBack size={20} fill="currentColor" /></button>
+            <button type="button" aria-label={isPlaying ? 'Pause demo' : 'Play demo'} className="bo-main-play" onClick={togglePlay} disabled={isLoading && !duration}>{isPlaying ? <Pause size={23} fill="currentColor" /> : <Play size={23} fill="currentColor" />}</button>
+            <button type="button" aria-label="Next track" className="bo-icon-control" onClick={next}><SkipForward size={20} fill="currentColor" /></button>
+            <button type="button" aria-label="Shuffle" aria-pressed={shuffle} className={`bo-icon-control${shuffle ? ' is-active' : ''}`} onClick={toggleShuffle}><Shuffle size={17} /></button>
+          </div>
+          <div className="bo-volume-row">
+            <button type="button" className="bo-volume-icon" aria-label={isMuted ? 'Unmute audio' : 'Mute audio'} onClick={toggleMute}>{isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button>
+            <input className="bo-volume-slider" aria-label="Playback volume" type="range" min="0" max="1" step="0.01" value={isMuted ? 0 : volume} onChange={(event) => setVolume(event.target.value)} style={{ '--volume-progress': `${(isMuted ? 0 : volume) * 100}%` }} />
+            <span className="bo-volume-value">{Math.round((isMuted ? 0 : volume) * 100)}%</span>
+            <button type="button" className="bo-expand-icon" aria-label={expanded ? 'Close expanded demo' : 'Expand interactive demo'} onClick={onExpand}>{expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
+          </div>
         </div>
       </div>
       <div className="bo-gesture-bar" />
