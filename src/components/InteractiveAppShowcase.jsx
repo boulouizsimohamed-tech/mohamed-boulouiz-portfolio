@@ -48,8 +48,7 @@ function PlayerInterface({ player, favorites, onToggleFavorite, playlistIds, onT
         </div>
 
         <WaveformSeekbar trackId={track.id} currentTime={currentTime} duration={duration} accent={track.accent} onSeek={seek} />
-        {error && <div className="bo-audio-message" role="status">{error}</div>}
-        {!error && isLoading && <div className="bo-audio-message" role="status">Loading original demo audio…</div>}
+        <div className="bo-audio-message" role="status">{error || (isLoading ? 'Loading original demo audio…' : '')}</div>
 
         <div className="bo-transport">
           <button type="button" aria-label={`Repeat ${repeatMode}`} aria-pressed={repeatMode !== 'off'} className={`bo-icon-control${repeatMode !== 'off' ? ' is-active' : ''}`} onClick={cycleRepeat}><Repeat2 size={17} />{repeatMode === 'one' && <small>1</small>}</button>
@@ -100,7 +99,7 @@ function PhoneMockup({ player, favorites, onToggleFavorite, playlistIds, onToggl
       const availableWidth = Math.max(0, stageWidth - horizontalPadding);
       const viewportHeight = window.visualViewport?.height || window.innerHeight;
       const availableHeight = Math.max(0, viewportHeight - verticalPadding);
-      const compactViewport = availableHeight < 610 && availableWidth >= 230;
+      const compactViewport = availableHeight < 610;
       const width = compactViewport
         ? Math.min(340, availableWidth)
         : Math.min(420, availableWidth, availableHeight * 9 / 20);
