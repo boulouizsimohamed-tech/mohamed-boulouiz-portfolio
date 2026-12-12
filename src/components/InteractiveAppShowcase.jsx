@@ -49,7 +49,6 @@ function PlayerInterface({ player, favorites, onToggleFavorite, playlistIds, onT
 
         <div className="bo-playback-controls">
           <WaveformSeekbar trackId={track.id} currentTime={currentTime} duration={duration} accent={track.accent} onSeek={seek} />
-          <div className="bo-audio-message" role="status">{error || (isLoading ? 'Loading original demo audio…' : '')}</div>
           <div className="bo-transport">
             <button type="button" aria-label={`Repeat ${repeatMode}`} aria-pressed={repeatMode !== 'off'} className={`bo-icon-control${repeatMode !== 'off' ? ' is-active' : ''}`} onClick={cycleRepeat}><Repeat2 size={17} />{repeatMode === 'one' && <small>1</small>}</button>
             <button type="button" aria-label="Previous track" className="bo-icon-control" onClick={previous}><SkipBack size={20} fill="currentColor" /></button>
@@ -65,6 +64,7 @@ function PlayerInterface({ player, favorites, onToggleFavorite, playlistIds, onT
           </div>
         </div>
       </div>
+      <span className="sr-only" role="status" aria-live="polite">{error || (isLoading ? 'Loading original demo audio…' : '')}</span>
       <div className="bo-gesture-bar" />
 
       {panel && <div className="bo-sheet-backdrop" onClick={() => setPanel('')}>
