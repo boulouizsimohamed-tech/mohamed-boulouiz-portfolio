@@ -30,7 +30,7 @@ const useCases = {
   'UI/UX Design': 'User journeys, visual systems, and digital asset merchandising.'
 };
 
-export default function TechConstellation() {
+export default function TechConstellation({ technologySelection }) {
   const [selected, setSelected] = useState(0);
   const [filter, setFilter] = useState('all');
   const [zoom, setZoom] = useState(1);
@@ -57,6 +57,14 @@ export default function TechConstellation() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!technologySelection?.name) return;
+    const index = technologies.findIndex((technology) => technology.name === technologySelection.name);
+    if (index < 0) return;
+    setFilter('all');
+    setSelected(index);
+  }, [technologySelection]);
+
   const animationsEnabled = !paused && visible && pageVisible && !reducedMotion;
 
   const pointerMove = (event) => {
@@ -75,7 +83,7 @@ export default function TechConstellation() {
     event.preventDefault(); setSelected(next); document.getElementById(`tech-node-${next}`)?.focus();
   };
 
-  return <ScrollReveal><section aria-labelledby="constellation-title" style={{ '--ambient-color': active.color }} className="tech-universe mb-16 overflow-hidden rounded-3xl border border-zinc-200 bg-white p-4 shadow-xl dark:border-zinc-800 dark:bg-[#090a0d] sm:p-7">
+  return <ScrollReveal><section id="technology-universe" aria-labelledby="constellation-title" style={{ '--ambient-color': active.color }} className="tech-universe mb-16 scroll-mt-28 overflow-hidden rounded-3xl border border-zinc-200 bg-white p-4 shadow-xl dark:border-zinc-800 dark:bg-[#090a0d] sm:p-7">
     <header className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"><div><p className="mb-2 font-mono-accent text-[10px] uppercase tracking-[.2em] text-amber-600 dark:text-amber-400">Explore the system</p><h3 id="constellation-title" className="font-display text-2xl font-extrabold text-zinc-950 dark:text-white">Technology Universe</h3><p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">The tools and systems behind my work.</p></div>
       <div className="flex flex-wrap items-center gap-1.5" aria-label="Filter technologies">{categories.map((item) => <button key={item.id} type="button" onClick={() => setFilter(item.id)} aria-pressed={filter === item.id} className={`rounded-full border px-3 py-1.5 text-[10px] transition ${filter === item.id ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'border-zinc-300 text-zinc-600 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-300'}`}>{item.label}</button>)}</div></header>
     <div className="grid gap-4 lg:grid-cols-[1.45fr_.65fr]">

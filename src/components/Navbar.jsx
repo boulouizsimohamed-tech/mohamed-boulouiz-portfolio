@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Menu, X, ArrowUpRight, Code, Sparkles, FolderGit2, Mail, User, Download, MapPin } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Code, Sparkles, FolderGit2, Mail, User, Download, MapPin, Search } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 import { profileData } from '../data/profile';
 
-export default function Navbar({ onOpenResume }) {
+export default function Navbar({ onOpenResume, onOpenCommandPalette }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const rafId = useRef(null);
@@ -89,6 +89,16 @@ export default function Navbar({ onOpenResume }) {
 
           {/* Right Action Cluster */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => { setMobileMenuOpen(false); onOpenCommandPalette?.(); }}
+              aria-label="Open command palette"
+              title="Search pages, projects, and technologies"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-zinc-200/90 bg-white/90 text-zinc-700 shadow-xs transition hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-800/90 dark:bg-zinc-900/90 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:text-white"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
+
             {/* Telegram-style circular transition theme toggle */}
             <ThemeToggle />
 

@@ -156,7 +156,7 @@ function PhoneMockup({ app = 'music', hidden = false, player, downloaderDemo, fa
   </div>;
 }
 
-export default function InteractiveAppShowcase() {
+export default function InteractiveAppShowcase({ appRequest }) {
   const player = useBoMusicDemoAudio();
   const downloaderDemo = useBoDownloaderDemo();
   const [favorites, setFavorites] = useState(() => readSaved('bo-music-demo-favorites', {}));
@@ -192,6 +192,10 @@ export default function InteractiveAppShowcase() {
     downloadUrl: BO_DOWNLOADER_RELEASE_URL,
     disclaimer: 'Simulated web demonstration · No real downloads or device storage access',
   };
+
+  useEffect(() => {
+    if (appRequest?.app === 'music' || appRequest?.app === 'downloader') setSelectedApp(appRequest.app);
+  }, [appRequest]);
 
   useEffect(() => {
     if (selectedApp === 'downloader' && player.isPlaying) player.pause();

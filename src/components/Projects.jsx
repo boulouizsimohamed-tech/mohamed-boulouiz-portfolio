@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Sparkles, Smartphone, Globe, PenTool, 
   ArrowUpRight, Layers, Eye, Sliders, ExternalLink, Download
@@ -8,10 +8,19 @@ import ProjectCardVisual from './ProjectCardVisual';
 import ProjectModal from './ProjectModal';
 import ScrollReveal from './ScrollReveal';
 
-export default function Projects() {
+export default function Projects({ openProjectRequest }) {
   const [activeFilter, setActiveFilter] = useState('all');
   const [selectedProject, setSelectedProject] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!openProjectRequest?.id) return;
+    const project = projectsData.find((item) => item.id === openProjectRequest.id);
+    if (!project) return;
+    setActiveFilter('all');
+    setSelectedProject(project);
+    setIsModalOpen(true);
+  }, [openProjectRequest]);
 
   const filterTabs = [
     { id: 'all', label: 'All Projects', icon: Sparkles },

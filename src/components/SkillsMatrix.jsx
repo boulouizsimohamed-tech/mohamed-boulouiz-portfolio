@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Smartphone, Server, Globe, PenTool, Search, 
   CheckCircle2, Sparkles, Filter, Code, Terminal, 
@@ -6,7 +6,7 @@ import {
   Atom, Shield, Box, Video, ShoppingBag, Music,
   DownloadCloud, Palette, Headphones, BellRing, Gauge, Workflow
 } from 'lucide-react';
-import { skillCategories } from '../data/skills';
+import { getSkillAnchorId, skillCategories } from '../data/skills';
 import ScrollReveal from './ScrollReveal';
 import TechConstellation from './TechConstellation';
 import TechnologyIcon from './TechnologyIcon';
@@ -19,9 +19,23 @@ const iconMap = {
   Palette, Headphones, BellRing, Gauge, Workflow, Sparkles
 };
 
-export default function SkillsMatrix() {
+export default function SkillsMatrix({ technologySelection, skillSelection }) {
   const [activeTab, setActiveTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    if (technologySelection?.name) {
+      setActiveTab('all');
+      setSearchQuery('');
+    }
+  }, [technologySelection]);
+
+  useEffect(() => {
+    if (!skillSelection?.name) return;
+    const category = skillCategories.find((item) => item.skills.some((skill) => skill.name === skillSelection.name));
+    setActiveTab(category?.id || 'all');
+    setSearchQuery(skillSelection.name);
+  }, [skillSelection]);
 
   const tabs = [
     { id: 'all', label: 'All Technologies', icon: Sparkles },
@@ -47,11 +61,17 @@ export default function SkillsMatrix() {
       .filter((cat) => cat.skills.length > 0);
   }, [activeTab, searchQuery]);
 
+  useEffect(() => {
+    if (!skillSelection?.name) return;
+    const card = document.getElementById(getSkillAnchorId(skillSelection.name));
+    card?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+  }, [skillSelection, filteredCategories]);
+
   return (
     <section id="skills" className="py-24 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#070709] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        <TechConstellation />
+        <TechConstellation technologySelection={technologySelection} />
         
         {/* Section Header */}
         <ScrollReveal direction="up" delay={100}>
@@ -60,7 +80,7 @@ export default function SkillsMatrix() {
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-mono-accent text-zinc-600 dark:text-zinc-400 mb-3">
                 <span>02 // TECHNICAL MATRIX</span>
               </div>
-              <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl tracking-tight text-zinc-950 dark:text-white">
+              <h2 id="technical-matrix" className="scroll-mt-28 font-display font-black text-3xl sm:text-4xl md:text-5xl tracking-tight text-zinc-950 dark:text-white">
                 Skills, Frameworks & Tooling.
               </h2>
               <p className="mt-3 text-zinc-600 dark:text-zinc-400 text-base">
@@ -147,10 +167,13 @@ export default function SkillsMatrix() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                   {category.skills.map((skill, idx) => {
                     const SkillIcon = iconMap[skill.icon] || Code;
+                    const isCommandSelected = skillSelection?.name === skill.name;
                     return (
                       <div
                         key={idx}
-                        className="group p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/40 hover:border-zinc-400 dark:hover:border-zinc-600 transition-all duration-200 flex flex-col justify-between hover:shadow-md premium-card"
+                        id={getSkillAnchorId(skill.name)}
+                        data-command-skill={skill.name}
+                        className={`group flex flex-col justify-between rounded-xl border bg-white p-4 transition-all duration-200 hover:shadow-md premium-card dark:bg-zinc-900/40 ${isCommandSelected ? 'border-amber-500 ring-2 ring-amber-500/20 dark:border-amber-400' : 'border-zinc-200 dark:border-zinc-800/80 hover:border-zinc-400 dark:hover:border-zinc-600'}`}
                       >
                         <div className="flex items-start justify-between gap-3 mb-2">
                           <div className="flex items-center gap-2.5">
