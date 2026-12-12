@@ -6,29 +6,21 @@ import {
   Sparkles, WifiOff, Palette, MoveRight,
 } from 'lucide-react';
 import ScrollReveal from './ScrollReveal';
-import { BO_MUSIC_DEMO_TRACKS, BO_MUSIC_RELEASE_URL } from '../data/boMusicDemoData';
+import WaveformSeekbar from './WaveformSeekbar';
+import useBoMusicDemoAudio from '../hooks/useBoMusicDemoAudio';
+import { BO_MUSIC_RELEASE_URL } from '../data/boMusicDemoData';
 import './interactive-app-showcase.css';
 
-const WAVE = [10, 17, 14, 24, 18, 31, 22, 37, 25, 19, 33, 44, 29, 38, 23, 32, 47, 35, 26, 41, 20, 31, 52, 40, 25, 34, 45, 29, 39, 20, 32, 46, 27, 38, 21, 31, 50, 37, 24, 42, 29, 34, 19, 30, 45, 24, 35, 17, 29, 42, 22, 36, 18, 31, 23, 40, 27, 35, 18, 29, 14, 26, 17, 32, 21, 12, 25, 16, 9, 19, 11, 7];
+const readSaved = (key, fallback) => {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+};
 
-function Waveform({ accent, progress = 0.38 }) {
-  return (
-    <div className="bo-wave" role="img" aria-label="Audio waveform preview">
-      {WAVE.map((height, index) => (
-        <span key={index} style={{ height, '--wave-accent': accent, opacity: index / WAVE.length <= progress ? 1 : 0.32 }} />
-      ))}
-    </div>
-  );
-}
-
-function PlayerInterface({ track, trackIndex, setTrackIndex, expanded = false, onExpand }) {
-  const [playing, setPlaying] = useState(false);
-  const [liked, setLiked] = useState(false);
-  const [volume, setVolume] = useState(68);
+function PlayerInterface({ player, favorites, onToggleFavorite, playlistIds, onTogglePlaylistTrack, expanded = false, onExpand }) {
   const [panel, setPanel] = useState('');
+  const { track, trackIndex, tracks, isPlaying, currentTime, duration, volume, isMuted, shuffle, repeatMode, eqPreset, setEqPreset, customEq, setCustomEq, isLoading, error, togglePlay, selectTrack, next, previous, setVolume, toggleMute, seek, toggleShuffle, cycleRepeat } = player;
   const accentStyle = { '--album-accent': track.accent, '--album-glow': track.glow };
   const QuickAction = ({ label, Icon, active = false, onClick }) => (
-    <button type="button" className={`bo-quick-action${active ? ' is-active' : ''}`} onClick={onClick} aria-label={label}>
+    <button type="button" className={`bo-quick-action${active ? ' is-active' : ''}`} onClick={onClick} aria-label={label} aria-pressed={active}>
       <Icon size={18} strokeWidth={1.65} /> <span>{label}</span>
     </button>
   );
@@ -48,27 +40,29 @@ function PlayerInterface({ track, trackIndex, setTrackIndex, expanded = false, o
         <div className="bo-track-copy"><span className="bo-artist">{track.artist}</span><h3>{track.title}</h3><span className="bo-quality"><AudioLines size={11} /> {track.quality}</span></div>
 
         <div className="bo-quick-actions">
-          <QuickAction label="Like" Icon={Heart} active={liked} onClick={() => setLiked((value) => !value)} />
-          <QuickAction label="Playlist" Icon={ListPlus} onClick={() => setPanel('Playlist')} />
+          <QuickAction label="Like" Icon={Heart} active={Boolean(favorites[track.id])} onClick={() => onToggleFavorite(track.id)} />
+          <QuickAction label="Playlist" Icon={ListPlus} active={playlistIds.includes(track.id)} onClick={() => setPanel('Playlist')} />
           <QuickAction label="Lyrics" Icon={Captions} onClick={() => setPanel('Lyrics')} />
-          <QuickAction label="EQ" Icon={SlidersHorizontal} onClick={() => setPanel('Equalizer')} />
+          <QuickAction label="EQ" Icon={SlidersHorizontal} active={eqPreset !== 'Normal'} onClick={() => setPanel('Equalizer')} />
           <QuickAction label="Queue" Icon={ListMusic} onClick={() => setPanel('Queue')} />
         </div>
 
-        <div className="bo-wave-block"><Waveform accent={track.accent} /><div className="bo-time-row"><span>0:09</span><span>0:24</span></div></div>
+        <WaveformSeekbar trackId={track.id} currentTime={currentTime} duration={duration} accent={track.accent} onSeek={seek} />
+        {error && <div className="bo-audio-message" role="status">{error}</div>}
+        {!error && isLoading && <div className="bo-audio-message" role="status">Loading original demo audio…</div>}
 
         <div className="bo-transport">
-          <button type="button" aria-label="Repeat" className="bo-icon-control"><Repeat2 size={17} /></button>
-          <button type="button" aria-label="Previous track" className="bo-icon-control" onClick={() => setTrackIndex((trackIndex + BO_MUSIC_DEMO_TRACKS.length - 1) % BO_MUSIC_DEMO_TRACKS.length)}><SkipBack size={20} fill="currentColor" /></button>
-          <button type="button" aria-label={playing ? 'Pause demo' : 'Play demo'} className="bo-main-play" onClick={() => setPlaying((value) => !value)}>{playing ? <Pause size={23} fill="currentColor" /> : <Play size={23} fill="currentColor" />}</button>
-          <button type="button" aria-label="Next track" className="bo-icon-control" onClick={() => setTrackIndex((trackIndex + 1) % BO_MUSIC_DEMO_TRACKS.length)}><SkipForward size={20} fill="currentColor" /></button>
-          <button type="button" aria-label="Shuffle" className="bo-icon-control"><Shuffle size={17} /></button>
+          <button type="button" aria-label={`Repeat ${repeatMode}`} aria-pressed={repeatMode !== 'off'} className={`bo-icon-control${repeatMode !== 'off' ? ' is-active' : ''}`} onClick={cycleRepeat}><Repeat2 size={17} />{repeatMode === 'one' && <small>1</small>}</button>
+          <button type="button" aria-label="Previous track" className="bo-icon-control" onClick={previous}><SkipBack size={20} fill="currentColor" /></button>
+          <button type="button" aria-label={isPlaying ? 'Pause demo' : 'Play demo'} className="bo-main-play" onClick={togglePlay} disabled={isLoading && !duration}>{isPlaying ? <Pause size={23} fill="currentColor" /> : <Play size={23} fill="currentColor" />}</button>
+          <button type="button" aria-label="Next track" className="bo-icon-control" onClick={next}><SkipForward size={20} fill="currentColor" /></button>
+          <button type="button" aria-label="Shuffle" aria-pressed={shuffle} className={`bo-icon-control${shuffle ? ' is-active' : ''}`} onClick={toggleShuffle}><Shuffle size={17} /></button>
         </div>
 
         <div className="bo-volume-row">
-          <button type="button" className="bo-volume-icon" aria-label="Mute volume"><Volume2 size={16} /></button>
-          <div className="bo-volume-track"><span style={{ width: `${volume}%` }} /></div>
-          <span className="bo-volume-value">{volume}%</span>
+          <button type="button" className="bo-volume-icon" aria-label={isMuted ? 'Unmute audio' : 'Mute audio'} onClick={toggleMute}>{isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button>
+          <input className="bo-volume-slider" aria-label="Playback volume" type="range" min="0" max="1" step="0.01" value={isMuted ? 0 : volume} onChange={(event) => setVolume(event.target.value)} style={{ '--volume-progress': `${(isMuted ? 0 : volume) * 100}%` }} />
+          <span className="bo-volume-value">{Math.round((isMuted ? 0 : volume) * 100)}%</span>
           <button type="button" className="bo-expand-icon" aria-label="Expand interactive demo" onClick={onExpand}><Maximize2 size={15} /></button>
         </div>
       </div>
@@ -77,18 +71,22 @@ function PlayerInterface({ track, trackIndex, setTrackIndex, expanded = false, o
       {panel && <div className="bo-sheet-backdrop" onClick={() => setPanel('')}>
         <div className="bo-bottom-sheet" role="dialog" aria-modal="true" aria-label={panel} onClick={(event) => event.stopPropagation()}>
           <div className="bo-sheet-handle" /><div className="bo-sheet-heading"><strong>{panel}</strong><button type="button" aria-label="Close panel" onClick={() => setPanel('')}><X size={17} /></button></div>
-          {panel === 'Queue' ? BO_MUSIC_DEMO_TRACKS.map((item, index) => <button key={item.id} type="button" className={`bo-queue-item${index === trackIndex ? ' is-current' : ''}`} onClick={() => { setTrackIndex(index); setPanel(''); }}><img src={item.artwork} alt="" /><span><strong>{item.title}</strong><small>{item.artist}</small></span><span>{index === trackIndex ? 'NOW' : 'DEMO'}</span></button>) : <p>{panel === 'Lyrics' ? 'Instrumental track — no lyrics available.' : panel === 'Playlist' ? 'BO Demo Playlist · Add or remove tracks in your listening library.' : panel === 'Equalizer' ? 'Choose a sound profile for this demo.' : `Explore ${track.title} in BO Music.`}</p>}
-          {panel === 'Equalizer' && <div className="bo-eq-options">{['Normal', 'Bass Boost', 'Vocal', 'Rock', 'Custom'].map((preset) => <button key={preset} type="button">{preset}</button>)}</div>}
+          {panel === 'Queue' && tracks.map((item, index) => <button key={item.id} type="button" className={`bo-queue-item${index === trackIndex ? ' is-current' : ''}`} onClick={() => { selectTrack(index); setPanel(''); }}><img src={item.artwork} alt="" /><span><strong>{item.title}</strong><small>{item.artist}</small></span><span>{index === trackIndex ? 'NOW' : 'DEMO'}</span></button>)}
+          {panel === 'Lyrics' && <p className="bo-sheet-copy">Instrumental track — no lyrics available.</p>}
+          {panel === 'Playlist' && <><p className="bo-sheet-copy">BO Demo Playlist · manage the original instrumental tracks in this listening list.</p>{tracks.map((item) => <label key={item.id} className="bo-playlist-item"><input type="checkbox" checked={playlistIds.includes(item.id)} onChange={() => onTogglePlaylistTrack(item.id)} /><img src={item.artwork} alt="" /><span><strong>{item.title}</strong><small>{item.artist}</small></span></label>)}</>}
+          {panel === 'Equalizer' && <><p className="bo-sheet-copy">Audio filters are applied to the demo playback signal.</p><div className="bo-eq-options">{['Normal', 'Bass Boost', 'Vocal', 'Rock', 'Custom'].map((preset) => <button key={preset} type="button" aria-pressed={eqPreset === preset} className={eqPreset === preset ? 'is-selected' : ''} onClick={() => setEqPreset(preset)}>{preset}</button>)}</div>{eqPreset === 'Custom' && <div className="bo-eq-sliders">{['Bass', 'Low mids', 'High mids', 'Treble'].map((label, index) => <label key={label}><span>{label}</span><input type="range" min="-10" max="10" step="1" value={customEq[index]} onChange={(event) => setCustomEq((values) => values.map((value, item) => item === index ? Number(event.target.value) : value))} /><small>{customEq[index]} dB</small></label>)}</div>}</>}
+          {panel !== 'Queue' && panel !== 'Lyrics' && panel !== 'Playlist' && panel !== 'Equalizer' && <p className="bo-sheet-copy">Explore {track.title} in BO Music.</p>}
         </div>
       </div>}
     </div>
   );
 }
 
-function PhoneMockup({ track, trackIndex, setTrackIndex, onExpand }) {
+function PhoneMockup({ player, favorites, onToggleFavorite, playlistIds, onTogglePlaylistTrack, onExpand }) {
   const phoneRef = useRef(null);
+  const { track } = player;
   const onPointerMove = (event) => {
-    if (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches || event.target.closest('button')) return;
+    if (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches || event.target.closest('button, input, [role="slider"]')) return;
     const rect = phoneRef.current.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width - 0.5;
     const y = (event.clientY - rect.top) / rect.height - 0.5;
@@ -104,25 +102,40 @@ function PhoneMockup({ track, trackIndex, setTrackIndex, onExpand }) {
     <div className="bo-stage-glow" aria-hidden="true" />
     <div ref={phoneRef} className="bo-phone" onPointerMove={onPointerMove} onPointerLeave={resetTilt}>
       <div className="bo-phone-side-key bo-phone-side-key-left" /><div className="bo-phone-side-key bo-phone-side-key-right" />
-      <div className="bo-phone-screen"><PlayerInterface track={track} trackIndex={trackIndex} setTrackIndex={setTrackIndex} onExpand={onExpand} /></div>
+      <div className="bo-phone-screen"><PlayerInterface player={player} favorites={favorites} onToggleFavorite={onToggleFavorite} playlistIds={playlistIds} onTogglePlaylistTrack={onTogglePlaylistTrack} onExpand={onExpand} /></div>
     </div>
     <div className="bo-phone-caption"><span /><span>BO MUSIC · INTERACTIVE WEB DEMO</span><span /></div>
   </div>;
 }
 
 export default function InteractiveAppShowcase() {
-  const [trackIndex, setTrackIndex] = useState(0);
+  const player = useBoMusicDemoAudio();
+  const [favorites, setFavorites] = useState(() => readSaved('bo-music-demo-favorites', {}));
+  const [playlistIds, setPlaylistIds] = useState(() => readSaved('bo-music-demo-playlist', []));
   const [expanded, setExpanded] = useState(false);
   const dialogRef = useRef(null);
-  const track = BO_MUSIC_DEMO_TRACKS[trackIndex];
+  const openerRef = useRef(null);
+  const track = player.track;
 
+  useEffect(() => { try { localStorage.setItem('bo-music-demo-favorites', JSON.stringify(favorites)); } catch { /* Storage can be unavailable in private browsing. */ } }, [favorites]);
+  useEffect(() => { try { localStorage.setItem('bo-music-demo-playlist', JSON.stringify(playlistIds)); } catch { /* Storage can be unavailable in private browsing. */ } }, [playlistIds]);
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (expanded && !dialog.open) dialog.showModal();
-    if (!expanded && dialog.open) dialog.close();
+    if (expanded && !dialog.open) {
+      openerRef.current = document.activeElement;
+      document.body.dataset.boDemoPreviousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      dialog.showModal();
+      dialog.querySelector('.bo-demo-dialog-close')?.focus();
+    }
+    if (!expanded && dialog.open) {
+      dialog.close();
+      document.body.style.overflow = document.body.dataset.boDemoPreviousOverflow || '';
+      delete document.body.dataset.boDemoPreviousOverflow;
+      openerRef.current?.focus?.();
+    }
   }, [expanded]);
-
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -131,11 +144,13 @@ export default function InteractiveAppShowcase() {
     return () => dialog.removeEventListener('close', close);
   }, []);
 
+  const toggleFavorite = (id) => setFavorites((saved) => ({ ...saved, [id]: !saved[id] }));
+  const togglePlaylistTrack = (id) => setPlaylistIds((saved) => saved.includes(id) ? saved.filter((value) => value !== id) : [...saved, id]);
+  const playerProps = { player, favorites, onToggleFavorite: toggleFavorite, playlistIds, onTogglePlaylistTrack: togglePlaylistTrack };
+
   return <section id="bo-music-experience" className="bo-showcase-section">
     <div className="bo-showcase-shell">
-      <ScrollReveal direction="up" delay={50}>
-        <div className="bo-showcase-eyebrow"><span className="bo-eyebrow-dot" /> BO LABS // INTERACTIVE EXPERIENCE</div>
-      </ScrollReveal>
+      <ScrollReveal direction="up" delay={50}><div className="bo-showcase-eyebrow"><span className="bo-eyebrow-dot" /> BO LABS // INTERACTIVE EXPERIENCE</div></ScrollReveal>
       <div className="bo-showcase-grid">
         <ScrollReveal direction="right" className="bo-showcase-copy">
           <div className="bo-brand-mark"><span className="bo-brand-monogram">BO</span><div><strong>BO Music</strong><small>OFFLINE AUDIO EXPERIENCE</small></div></div>
@@ -147,17 +162,17 @@ export default function InteractiveAppShowcase() {
             <div><span><Palette size={17} /></span><div><strong>Custom dynamic theming</strong><small>Album colors flow into the playback controls.</small></div></div>
             <div><span><AudioLines size={17} /></span><div><strong>Advanced playback controls</strong><small>Waveform seeking, queue, repeat, shuffle, and EQ.</small></div></div>
           </div>
-          <div className="bo-demo-instructions"><Sparkles size={15} /><span>Try the track queue, artwork colors, and player controls.</span><MoveRight size={15} /></div>
+          <div className="bo-demo-instructions"><Sparkles size={15} /><span>Try the track queue, album colors, equalizer, and playback controls.</span><MoveRight size={15} /></div>
           <div className="bo-showcase-actions"><a className="bo-download-button" href={BO_MUSIC_RELEASE_URL} target="_blank" rel="noopener noreferrer"><ArrowDownToLine size={16} /> Download APK</a><button className="bo-expand-button" type="button" onClick={() => setExpanded(true)}><Smartphone size={16} /> Expand Demo</button></div>
           <p className="bo-demo-disclaimer">Interactive web demo · Native Android features are not simulated</p>
         </ScrollReveal>
         <ScrollReveal direction="left" delay={100} className="bo-showcase-phone-col">
-          <PhoneMockup track={track} trackIndex={trackIndex} setTrackIndex={setTrackIndex} onExpand={() => setExpanded(true)} />
+          <PhoneMockup {...playerProps} onExpand={() => setExpanded(true)} />
         </ScrollReveal>
       </div>
     </div>
     <dialog ref={dialogRef} className="bo-demo-dialog" aria-label="Expanded BO Music interactive web demo" onClick={(event) => { if (event.target === dialogRef.current) setExpanded(false); }}>
-      <div className="bo-demo-dialog-content"><button className="bo-demo-dialog-close" type="button" aria-label="Close expanded demo" onClick={() => setExpanded(false)}><X size={20} /></button><PlayerInterface track={track} trackIndex={trackIndex} setTrackIndex={setTrackIndex} expanded onExpand={() => setExpanded(false)} /></div>
+      <div className="bo-demo-dialog-content"><button className="bo-demo-dialog-close" type="button" aria-label="Close expanded demo" onClick={() => setExpanded(false)}><X size={20} /></button><PlayerInterface {...playerProps} expanded onExpand={() => setExpanded(false)} /></div>
     </dialog>
   </section>;
 }
