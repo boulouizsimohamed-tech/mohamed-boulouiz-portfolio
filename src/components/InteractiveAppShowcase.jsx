@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowDownToLine, AudioLines, Captions, ChevronDown, Ellipsis, Heart,
   ListMusic, ListPlus, Maximize2, Minimize2, Pause, Play, Repeat2, Shuffle,
@@ -84,11 +84,46 @@ function PlayerInterface({ player, favorites, onToggleFavorite, playlistIds, onT
   );
 }
 
-function PhoneMockup({ player, favorites, onToggleFavorite, playlistIds, onTogglePlaylistTrack, onExpand }) {
+function PhoneMockup({ player, favorites, onToggleFavorite, playlistIds, onTogglePlaylistTrack, onExpand, expanded = false, onClose }) {
   const phoneRef = useRef(null);
+  const stageRef = useRef(null);
+  const [fittedWidth, setFittedWidth] = useState(340);
   const { track } = player;
+  useLayoutEffect(() => {
+    if (!expanded || !stageRef.current) return undefined;
+    const stage = stageRef.current;
+    const updateSize = () => {
+      const styles = window.getComputedStyle(stage);
+      const horizontalPadding = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
+      const verticalPadding = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+      const stageWidth = stage.clientWidth || window.visualViewport?.width || window.innerWidth;
+      const availableWidth = Math.max(0, stageWidth - horizontalPadding);
+      const viewportHeight = window.visualViewport?.height || window.innerHeight;
+      const availableHeight = Math.max(0, viewportHeight - verticalPadding);
+      const compactViewport = availableHeight < 610 && availableWidth >= 230;
+      const width = compactViewport
+        ? Math.min(340, availableWidth)
+        : Math.min(420, availableWidth, availableHeight * 9 / 20);
+      stage.style.height = compactViewport
+        ? `${Math.max(viewportHeight, width * 20 / 9 + verticalPadding)}px`
+        : '100%';
+      stage.classList.toggle('is-scroll-fallback', compactViewport);
+      setFittedWidth(Math.floor(width * 100) / 100);
+    };
+    updateSize();
+    const observer = window.ResizeObserver ? new ResizeObserver(updateSize) : null;
+    observer?.observe(stage);
+    window.addEventListener('resize', updateSize);
+    window.visualViewport?.addEventListener('resize', updateSize);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateSize);
+      window.visualViewport?.removeEventListener('resize', updateSize);
+    };
+  }, [expanded]);
+
   const onPointerMove = (event) => {
-    if (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches || event.target.closest('button, input, [role="slider"]')) return;
+    if (expanded || window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches || event.target.closest('button, input, [role="slider"]')) return;
     const rect = phoneRef.current.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width - 0.5;
     const y = (event.clientY - rect.top) / rect.height - 0.5;
@@ -100,13 +135,14 @@ function PhoneMockup({ player, favorites, onToggleFavorite, playlistIds, onToggl
     phoneRef.current?.style.setProperty('--phone-tilt-y', '0deg');
   };
 
-  return <div className="bo-phone-stage" style={{ '--album-accent': track.accent, '--album-glow': track.glow }}>
+  return <div ref={stageRef} className={`bo-phone-stage${expanded ? ' bo-phone-stage-expanded' : ''}`} style={{ '--album-accent': track.accent, '--album-glow': track.glow }}>
     <div className="bo-stage-glow" aria-hidden="true" />
-    <div ref={phoneRef} className="bo-phone" onPointerMove={onPointerMove} onPointerLeave={resetTilt}>
+    {expanded && <button type="button" className="bo-demo-dialog-close" aria-label="Close expanded demo" onClick={onClose}><X size={20} /></button>}
+    <div ref={phoneRef} className={`bo-phone${expanded ? ' bo-phone-expanded' : ''}`} style={expanded ? { width: `${fittedWidth}px` } : undefined} onPointerMove={onPointerMove} onPointerLeave={resetTilt}>
       <div className="bo-phone-side-key bo-phone-side-key-left" /><div className="bo-phone-side-key bo-phone-side-key-right" />
       <div className="bo-phone-screen"><PlayerInterface player={player} favorites={favorites} onToggleFavorite={onToggleFavorite} playlistIds={playlistIds} onTogglePlaylistTrack={onTogglePlaylistTrack} onExpand={onExpand} /></div>
     </div>
-    <div className="bo-phone-caption"><span /><span>BO MUSIC · INTERACTIVE WEB DEMO</span><span /></div>
+    {!expanded && <div className="bo-phone-caption"><span /><span>BO MUSIC · INTERACTIVE WEB DEMO</span><span /></div>}
   </div>;
 }
 
@@ -182,7 +218,7 @@ export default function InteractiveAppShowcase() {
       </div>
     </div>
     <dialog ref={dialogRef} className="bo-demo-dialog" aria-label="Expanded BO Music interactive web demo" onClick={(event) => { if (event.target === dialogRef.current) setExpanded(false); }}>
-      <div className="bo-demo-dialog-content"><button className="bo-demo-dialog-close" type="button" aria-label="Close expanded demo" onClick={() => setExpanded(false)}><X size={20} /></button><PlayerInterface {...playerProps} expanded onExpand={() => setExpanded(false)} /></div>
+      <PhoneMockup {...playerProps} expanded onClose={() => setExpanded(false)} onExpand={() => setExpanded(false)} />
     </dialog>
   </section>;
 }
