@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="320" y1="0" x2="320" y2="360" gradientUnits="userSpaceOnUse"><stop stop-color="#784b35"/><stop offset=".54" stop-color="#d49b62"/><stop offset="1" stop-color="#171717"/></linearGradient>
+    <radialGradient id="sun" cx="0" cy="0" r="1" gradientTransform="matrix(0 153 -153 0 456 128)" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe6ad" stop-opacity=".95"/><stop offset="1" stop-color="#e2ac65" stop-opacity="0"/></radialGradient>
+    <linearGradient id="road" x1="320" y1="190" x2="320" y2="360" gradientUnits="userSpaceOnUse"><stop stop-color="#39312b"/><stop offset="1" stop-color="#08090a"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h640v360H0z"/><circle cx="456" cy="128" r="153" fill="url(#sun)"/>
+  <path fill="#372d29" d="m0 241 104-77 66 49 94-91 84 85 92-69 87 78 113-79v223H0z"/>
+  <path fill="#211e1d" d="m0 278 114-80 83 65 100-81 91 73 83-60 87 63 82-60v162H0z"/>
+  <path fill="url(#road)" d="m278 228 83 0 183 132H94z"/><path stroke="#d7af75" stroke-dasharray="10 15" stroke-linecap="round" stroke-width="4" d="m321 259-6 22m-11 39-11 39"/>
+  <rect x="22" y="22" width="116" height="28" rx="14" fill="#090a0b" fill-opacity=".7" stroke="#d2ad70" stroke-opacity=".62"/><text x="80" y="41" fill="#f2d69d" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="2" text-anchor="middle">DEMO PREVIEW</text>
+</svg>

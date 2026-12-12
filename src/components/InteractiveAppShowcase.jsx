@@ -1,14 +1,17 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowDownToLine, AudioLines, Captions, ChevronDown, Ellipsis, Heart,
-  ListMusic, ListPlus, Maximize2, Minimize2, Pause, Play, Repeat2, Shuffle,
+  FolderDown, Link2, ListMusic, ListPlus, Maximize2, Minimize2, Pause, Play, Repeat2, Shuffle,
   SkipBack, SkipForward, SlidersHorizontal, Smartphone, Volume2, VolumeX, X,
   Sparkles, WifiOff, Palette, MoveRight,
 } from 'lucide-react';
 import ScrollReveal from './ScrollReveal';
 import WaveformSeekbar from './WaveformSeekbar';
 import useBoMusicDemoAudio from '../hooks/useBoMusicDemoAudio';
+import useBoDownloaderDemo from '../hooks/useBoDownloaderDemo';
 import { BO_MUSIC_RELEASE_URL } from '../data/boMusicDemoData';
+import { BO_DOWNLOADER_RELEASE_URL } from '../data/boDownloaderDemoData';
+import BoDownloaderDemo from './BoDownloaderDemo';
 import './interactive-app-showcase.css';
 
 const readSaved = (key, fallback) => {
@@ -83,11 +86,15 @@ function PlayerInterface({ player, favorites, onToggleFavorite, playlistIds, onT
   );
 }
 
-function PhoneMockup({ player, favorites, onToggleFavorite, playlistIds, onTogglePlaylistTrack, onExpand, expanded = false, onClose }) {
+function PhoneMockup({ app = 'music', hidden = false, player, downloaderDemo, favorites, onToggleFavorite, playlistIds, onTogglePlaylistTrack, onExpand, expanded = false, onClose }) {
   const phoneRef = useRef(null);
   const stageRef = useRef(null);
   const [fittedWidth, setFittedWidth] = useState(340);
   const { track } = player;
+  const isMusic = app === 'music';
+  const appStyle = isMusic
+    ? { '--album-accent': track.accent, '--album-glow': track.glow }
+    : { '--album-accent': '#d6b56d', '--album-glow': '214, 181, 109' };
   useLayoutEffect(() => {
     if (!expanded || !stageRef.current) return undefined;
     const stage = stageRef.current;
@@ -134,25 +141,61 @@ function PhoneMockup({ player, favorites, onToggleFavorite, playlistIds, onToggl
     phoneRef.current?.style.setProperty('--phone-tilt-y', '0deg');
   };
 
-  return <div ref={stageRef} className={`bo-phone-stage${expanded ? ' bo-phone-stage-expanded' : ''}`} style={{ '--album-accent': track.accent, '--album-glow': track.glow }}>
+  return <div ref={stageRef} className={`bo-phone-stage${expanded ? ' bo-phone-stage-expanded' : ''}${isMusic ? '' : ' bo-phone-stage-downloader'}${hidden ? ' bo-phone-stage-hidden' : ''}`} style={appStyle} aria-hidden={hidden || undefined}>
     <div className="bo-stage-glow" aria-hidden="true" />
     {expanded && <button type="button" className="bo-demo-dialog-close" aria-label="Close expanded demo" onClick={onClose}><X size={20} /></button>}
     <div ref={phoneRef} className={`bo-phone${expanded ? ' bo-phone-expanded' : ''}`} style={expanded ? { width: `${fittedWidth}px` } : undefined} onPointerMove={onPointerMove} onPointerLeave={resetTilt}>
       <div className="bo-phone-side-key bo-phone-side-key-left" /><div className="bo-phone-side-key bo-phone-side-key-right" />
-      <div className="bo-phone-screen"><PlayerInterface player={player} favorites={favorites} onToggleFavorite={onToggleFavorite} playlistIds={playlistIds} onTogglePlaylistTrack={onTogglePlaylistTrack} onExpand={onExpand} /></div>
+      <div className={`bo-phone-screen${isMusic ? '' : ' bo-phone-screen-downloader'}`}>
+        {isMusic
+          ? <PlayerInterface player={player} favorites={favorites} onToggleFavorite={onToggleFavorite} playlistIds={playlistIds} onTogglePlaylistTrack={onTogglePlaylistTrack} onExpand={onExpand} expanded={expanded} />
+          : <BoDownloaderDemo demo={downloaderDemo} expanded={expanded} onExpand={onExpand} />}
+      </div>
     </div>
-    {!expanded && <div className="bo-phone-caption"><span /><span>BO MUSIC · INTERACTIVE WEB DEMO</span><span /></div>}
+    {!expanded && !hidden && <div className="bo-phone-caption"><span /><span>{isMusic ? 'BO MUSIC' : 'BO DOWNLOADER'} · INTERACTIVE WEB DEMO</span><span /></div>}
   </div>;
 }
 
 export default function InteractiveAppShowcase() {
   const player = useBoMusicDemoAudio();
+  const downloaderDemo = useBoDownloaderDemo();
   const [favorites, setFavorites] = useState(() => readSaved('bo-music-demo-favorites', {}));
   const [playlistIds, setPlaylistIds] = useState(() => readSaved('bo-music-demo-playlist', []));
+  const [selectedApp, setSelectedApp] = useState('music');
   const [expanded, setExpanded] = useState(false);
   const dialogRef = useRef(null);
   const openerRef = useRef(null);
-  const track = player.track;
+  const appInfo = selectedApp === 'music' ? {
+    title: 'BO Music', subtitle: 'OFFLINE AUDIO EXPERIENCE',
+    headingLead: 'Experience', headingAccent: 'BO Music.',
+    lede: 'Go beyond screenshots. Explore an interactive preview of my offline-first music experience.',
+    description: 'A focused Flutter music player built around local playback, a tactile waveform, and album-led color. This web demo recreates the listening surface while keeping the native app’s identity intact.',
+    features: [
+      [WifiOff, 'Offline-first audio', 'Local library playback without a network dependency.'],
+      [Palette, 'Custom dynamic theming', 'Album colors flow into the playback controls.'],
+      [AudioLines, 'Advanced playback controls', 'Waveform seeking, queue, repeat, shuffle, and EQ.'],
+    ],
+    instructions: 'Try the track queue, album colors, equalizer, and playback controls.',
+    downloadUrl: BO_MUSIC_RELEASE_URL,
+    disclaimer: 'Interactive web demo · Native Android features are not simulated',
+  } : {
+    title: 'BO Downloader', subtitle: 'OBSIDIAN MEDIA SUITE',
+    headingLead: 'Save anything.', headingAccent: 'Beautifully.',
+    lede: 'Explore the Obsidian Media Suite: a refined way to inspect a media link and choose a format.',
+    description: 'The native Flutter app’s obsidian-black and luxury-gold identity, reproduced as a local interactive web demonstration. Media inspection and file progress here are simulated; no platform is contacted.',
+    features: [
+      [Link2, 'Link inspection preview', 'Validate a link locally and explore a sample result.'],
+      [FolderDown, 'Demo download manager', 'Pause, resume, retry, and organize simulated files.'],
+      [Smartphone, 'Obsidian media suite', 'A compact mobile experience with configurable demo preferences.'],
+    ],
+    instructions: 'Try a demo link, choose a format, then manage its simulated progress in Files.',
+    downloadUrl: BO_DOWNLOADER_RELEASE_URL,
+    disclaimer: 'Simulated web demonstration · No real downloads or device storage access',
+  };
+
+  useEffect(() => {
+    if (selectedApp === 'downloader' && player.isPlaying) player.pause();
+  }, [selectedApp, player.isPlaying, player.pause]);
 
   useEffect(() => { try { localStorage.setItem('bo-music-demo-favorites', JSON.stringify(favorites)); } catch { /* Storage can be unavailable in private browsing. */ } }, [favorites]);
   useEffect(() => { try { localStorage.setItem('bo-music-demo-playlist', JSON.stringify(playlistIds)); } catch { /* Storage can be unavailable in private browsing. */ } }, [playlistIds]);
@@ -195,29 +238,35 @@ export default function InteractiveAppShowcase() {
 
   return <section id="bo-music-experience" className="bo-showcase-section">
     <div className="bo-showcase-shell">
-      <ScrollReveal direction="up" delay={50}><div className="bo-showcase-eyebrow"><span className="bo-eyebrow-dot" /> BO LABS // INTERACTIVE EXPERIENCE</div></ScrollReveal>
+      <ScrollReveal direction="up" delay={50}><div className="bo-showcase-eyebrow"><span className="bo-eyebrow-dot" /> BO LABS // INTERACTIVE APP SHOWCASE</div></ScrollReveal>
+      <div className="bo-app-switcher" role="group" aria-label="Choose an interactive app">
+        <span>SELECT AN APP</span>
+        <div>
+          <button type="button" className={selectedApp === 'music' ? 'is-active' : ''} aria-pressed={selectedApp === 'music'} onClick={() => setSelectedApp('music')}><AudioLines /> BO Music</button>
+          <button type="button" className={selectedApp === 'downloader' ? 'is-active' : ''} aria-pressed={selectedApp === 'downloader'} onClick={() => setSelectedApp('downloader')}><ArrowDownToLine /> BO Downloader</button>
+        </div>
+      </div>
       <div className="bo-showcase-grid">
-        <ScrollReveal direction="right" className="bo-showcase-copy">
-          <div className="bo-brand-mark"><span className="bo-brand-monogram">BO</span><div><strong>BO Music</strong><small>OFFLINE AUDIO EXPERIENCE</small></div></div>
-          <h2>Experience <span>BO Music.</span></h2>
-          <p className="bo-showcase-lede">Go beyond screenshots. Explore an interactive preview of my offline-first music experience.</p>
-          <p className="bo-showcase-description">A focused Flutter music player built around local playback, a tactile waveform, and album-led color. This web demo recreates the listening surface while keeping the native app’s identity intact.</p>
+        <ScrollReveal key={selectedApp} direction="right" className={`bo-showcase-copy${selectedApp === 'downloader' ? ' bo-showcase-copy-downloader' : ''}`}>
+          <div className={`bo-brand-mark${selectedApp === 'downloader' ? ' bo-brand-mark-downloader' : ''}`}><span className="bo-brand-monogram">BO</span><div><strong>{appInfo.title}</strong><small>{appInfo.subtitle}</small></div></div>
+          <h2>{appInfo.headingLead} <span className={selectedApp === 'downloader' ? 'bo-heading-gold' : ''}>{appInfo.headingAccent}</span></h2>
+          <p className="bo-showcase-lede">{appInfo.lede}</p>
+          <p className="bo-showcase-description">{appInfo.description}</p>
           <div className="bo-feature-list">
-            <div><span><WifiOff size={17} /></span><div><strong>Offline-first audio</strong><small>Local library playback without a network dependency.</small></div></div>
-            <div><span><Palette size={17} /></span><div><strong>Custom dynamic theming</strong><small>Album colors flow into the playback controls.</small></div></div>
-            <div><span><AudioLines size={17} /></span><div><strong>Advanced playback controls</strong><small>Waveform seeking, queue, repeat, shuffle, and EQ.</small></div></div>
+            {appInfo.features.map(([Icon, title, detail]) => <div key={title}><span><Icon size={17} /></span><div><strong>{title}</strong><small>{detail}</small></div></div>)}
           </div>
-          <div className="bo-demo-instructions"><Sparkles size={15} /><span>Try the track queue, album colors, equalizer, and playback controls.</span><MoveRight size={15} /></div>
-          <div className="bo-showcase-actions"><a className="bo-download-button" href={BO_MUSIC_RELEASE_URL} target="_blank" rel="noopener noreferrer"><ArrowDownToLine size={16} /> Download APK</a><button className="bo-expand-button" type="button" onClick={() => setExpanded(true)}><Smartphone size={16} /> Expand Demo</button></div>
-          <p className="bo-demo-disclaimer">Interactive web demo · Native Android features are not simulated</p>
+          <div className={`bo-demo-instructions${selectedApp === 'downloader' ? ' bo-demo-instructions-gold' : ''}`}><Sparkles size={15} /><span>{appInfo.instructions}</span><MoveRight size={15} /></div>
+          <div className="bo-showcase-actions"><a className={`bo-download-button${selectedApp === 'downloader' ? ' bo-download-button-gold' : ''}`} href={appInfo.downloadUrl} target="_blank" rel="noopener noreferrer"><ArrowDownToLine size={16} /> Download APK</a><button className={`bo-expand-button${selectedApp === 'downloader' ? ' bo-expand-button-gold' : ''}`} type="button" onClick={() => setExpanded(true)}><Smartphone size={16} /> Expand Demo</button></div>
+          <p className="bo-demo-disclaimer">{appInfo.disclaimer}</p>
         </ScrollReveal>
         <ScrollReveal direction="left" delay={100} className="bo-showcase-phone-col">
-          <PhoneMockup {...playerProps} onExpand={() => setExpanded(true)} />
+          <PhoneMockup app="music" hidden={selectedApp !== 'music'} {...playerProps} onExpand={() => setExpanded(true)} />
+          <PhoneMockup app="downloader" hidden={selectedApp !== 'downloader'} player={player} downloaderDemo={downloaderDemo} onExpand={() => setExpanded(true)} />
         </ScrollReveal>
       </div>
     </div>
-    <dialog ref={dialogRef} className="bo-demo-dialog" aria-label="Expanded BO Music interactive web demo" onClick={(event) => { if (event.target === dialogRef.current) setExpanded(false); }}>
-      <PhoneMockup {...playerProps} expanded onClose={() => setExpanded(false)} onExpand={() => setExpanded(false)} />
+    <dialog ref={dialogRef} className="bo-demo-dialog" aria-label={`Expanded ${appInfo.title} interactive web demo`} onClick={(event) => { if (event.target === dialogRef.current) setExpanded(false); }}>
+      <PhoneMockup app={selectedApp} player={player} downloaderDemo={downloaderDemo} {...(selectedApp === 'music' ? playerProps : {})} expanded onClose={() => setExpanded(false)} onExpand={() => setExpanded(false)} />
     </dialog>
   </section>;
 }

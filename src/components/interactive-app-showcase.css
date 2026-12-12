@@ -175,3 +175,37 @@
 @media (max-width: 900px) { .bo-showcase-grid { grid-template-columns: minmax(0, 1fr) minmax(300px, .8fr); gap: 2rem; } .bo-phone { width: min(100%, 316px); } }
 @media (max-width: 700px) { .bo-showcase-section { padding: 4.5rem 1rem; scroll-margin-top: 5.5rem; } .bo-showcase-grid { grid-template-columns: minmax(0, 1fr); gap: 2.2rem; padding-top: 1.7rem; } .bo-showcase-copy { max-width: 590px; } .bo-showcase-copy h2 { font-size: clamp(2.25rem, 10vw, 3.5rem); } .bo-showcase-phone-col { margin-inline: -4px; } .bo-phone { width: min(100%, 340px); } .bo-track-copy, .bo-quick-actions, .bo-wave-block, .bo-transport { margin-top: 0; } }
 @media (prefers-reduced-motion: reduce) { .bo-player-surface *, .bo-showcase-section *, .bo-phone { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+
+.bo-app-switcher { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: fit-content; max-width: 100%; margin: 22px 0 -12px auto; padding: 7px; border: 1px solid rgb(161 161 170 / .24); border-radius: 999px; background: rgb(255 255 255 / .62); box-shadow: 0 8px 30px rgb(0 0 0 / .035); }
+.dark .bo-app-switcher { border-color: rgb(63 63 70 / .65); background: rgb(24 24 27 / .72); }
+.bo-app-switcher > span { padding-left: 11px; color: #71717a; font: 8px 'JetBrains Mono', monospace; letter-spacing: .12em; white-space: nowrap; }
+.dark .bo-app-switcher > span { color: #a1a1aa; }
+.bo-app-switcher > div { display: flex; gap: 4px; }
+.bo-app-switcher button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 37px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: #71717a; font-size: 10px; font-weight: 700; cursor: pointer; transition: background .22s ease, color .22s ease, box-shadow .22s ease; }
+.bo-app-switcher button svg { width: 14px; height: 14px; }
+.bo-app-switcher button.is-active { background: #18181b; color: #fff; box-shadow: 0 4px 12px rgb(0 0 0 / .15); }
+.dark .bo-app-switcher button.is-active { background: #f4f4f5; color: #18181b; }
+.bo-app-switcher button:last-child.is-active { background: linear-gradient(110deg, #e9d19b, #b98c49); color: #21180d; }
+.bo-showcase-grid { padding-top: 1.5rem; }
+.bo-showcase-copy { animation: bo-showcase-copy-in 260ms cubic-bezier(.2,.75,.25,1) both; }
+.bo-showcase-copy-downloader .bo-brand-monogram { border: 1px solid rgb(217 182 111 / .48); background: linear-gradient(145deg, #493a24, #15120e); color: #f3dba7; }
+.bo-showcase-copy h2 .bo-heading-gold { background: linear-gradient(100deg, #f0d696, #bd904e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bo-showcase-copy-downloader .bo-feature-list > div > span { border-color: rgb(194 155 85 / .28); background: rgb(194 155 85 / .08); color: #b58d4d; }
+.dark .bo-showcase-copy-downloader .bo-feature-list > div > span { color: #e3c581; }
+.bo-demo-instructions-gold { border-color: rgb(194 155 85 / .3); background: rgb(194 155 85 / .045); }
+.bo-demo-instructions-gold > svg { color: #b58d4d; }
+.bo-download-button-gold { border-color: #c5a364; background: linear-gradient(110deg, #ecd69f, #bf9655); color: #21180d; }
+.dark .bo-download-button-gold { border-color: #c5a364; background: linear-gradient(110deg, #ecd69f, #bf9655); color: #21180d; }
+.bo-expand-button-gold { border-color: rgb(194 155 85 / .43); color: #9c763c; }
+.dark .bo-expand-button-gold { border-color: rgb(194 155 85 / .45); color: #e4cb91; }
+.bo-phone-stage-hidden { display: none !important; }
+.bo-phone-stage-downloader .bo-stage-glow { background: radial-gradient(ellipse, rgb(214 181 109 / .24), transparent 66%); }
+.bo-phone-screen-downloader { background: #08090b; }
+@keyframes bo-showcase-copy-in { from { opacity: .5; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 700px) {
+  .bo-app-switcher { margin: 18px auto -15px; flex-wrap: wrap; justify-content: center; gap: 3px; padding: 6px; }
+  .bo-app-switcher > span { width: 100%; padding: 2px 0 0; text-align: center; }
+  .bo-app-switcher button { min-height: 34px; padding: 0 11px; font-size: 9px; }
+  .bo-showcase-grid { padding-top: 1.4rem; }
+}
+@media (prefers-reduced-motion: reduce) { .bo-showcase-copy { animation: none; } }
