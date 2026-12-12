@@ -1,4 +1,5 @@
 .command-palette-dialog { position: fixed; inset: 0; display: grid; place-items: start center; box-sizing: border-box; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: max(9vh, env(safe-area-inset-top)) 20px max(6vh, env(safe-area-inset-bottom)); overflow: hidden; border: 0; background: transparent; color: #18181b; }
+.command-palette-dialog:not([open]) { display: none; }
 .command-palette-dialog[open] { display: grid; }
 .command-palette-dialog::backdrop { background: rgb(9 9 11 / .48); backdrop-filter: blur(8px); animation: command-backdrop-in 180ms ease both; }
 .dark .command-palette-dialog { color: #f4f4f5; }

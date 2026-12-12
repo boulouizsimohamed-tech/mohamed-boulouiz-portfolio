@@ -147,8 +147,9 @@ function HighlightMatch({ text, query }) {
 }
 
 export default function CommandPalette({ onOpenResume, onProjectDetails, onOpenShowcase, onSelectTechnology, onSelectSkill }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isClosing, setIsClosing] = useState(false);
+  const [phase, setPhase] = useState('closed');
+  const isOpen = phase === 'open';
+  const isClosing = phase === 'closing';
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [shortcut, setShortcut] = useState('Ctrl K');
@@ -157,7 +158,7 @@ export default function CommandPalette({ onOpenResume, onProjectDetails, onOpenS
   const inputRef = useRef(null);
   const optionRefs = useRef([]);
   const openerRef = useRef(null);
-  const isOpenRef = useRef(false);
+  const paletteActionsRef = useRef(null);
   const closeTimer = useRef(null);
   const toastTimer = useRef(null);
 
@@ -178,25 +179,58 @@ export default function CommandPalette({ onOpenResume, onProjectDetails, onOpenS
     setShortcut(/mac|iphone|ipad/i.test(platform) ? '⌘ K' : 'Ctrl K');
   }, []);
 
+  const openPalette = () => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+    if (phase === 'closed') openerRef.current = document.activeElement;
+    setQuery('');
+    setSelectedIndex(0);
+    setPhase('open');
+  };
+
+  const finishClose = (afterClose) => {
+    const dialog = dialogRef.current;
+    if (dialog?.open) dialog.close();
+    closeTimer.current = null;
+    setPhase('closed');
+    setQuery('');
+    setSelectedIndex(0);
+    const opener = openerRef.current;
+    openerRef.current = null;
+    if (opener?.isConnected) requestAnimationFrame(() => opener.focus());
+    afterClose?.();
+  };
+
+  const closeAnimated = (afterClose) => {
+    if (phase !== 'open') return;
+    window.clearTimeout(closeTimer.current);
+    setPhase('closing');
+    closeTimer.current = window.setTimeout(() => finishClose(afterClose), 150);
+  };
+
+  const togglePalette = () => {
+    if (phase === 'closed') {
+      openPalette();
+    } else if (phase === 'closing') {
+      openPalette();
+    } else {
+      closeAnimated();
+    }
+  };
+
+  paletteActionsRef.current = { openPalette, togglePalette };
+
   useEffect(() => {
-    const open = () => {
-      if (isOpenRef.current) return;
-      openerRef.current = document.activeElement;
-      isOpenRef.current = true;
-      setQuery('');
-      setSelectedIndex(0);
-      setIsClosing(false);
-      setIsOpen(true);
-    };
+    const handleOpenRequest = () => paletteActionsRef.current?.openPalette();
     const handleShortcut = (event) => {
-      if (isOpenRef.current || event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+      if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
       event.preventDefault();
-      open();
+      paletteActionsRef.current?.togglePalette();
     };
-    window.addEventListener('open-command-palette', open);
+    window.addEventListener('open-command-palette', handleOpenRequest);
     window.addEventListener('keydown', handleShortcut);
     return () => {
-      window.removeEventListener('open-command-palette', open);
+      window.removeEventListener('open-command-palette', handleOpenRequest);
       window.removeEventListener('keydown', handleShortcut);
     };
   }, []);
@@ -230,27 +264,6 @@ export default function CommandPalette({ onOpenResume, onProjectDetails, onOpenS
     toastTimer.current = window.setTimeout(() => setToast(''), 2200);
   };
 
-  const finishClose = (afterClose) => {
-    const dialog = dialogRef.current;
-    if (dialog?.open) dialog.close();
-    isOpenRef.current = false;
-    setIsOpen(false);
-    setIsClosing(false);
-    setQuery('');
-    setSelectedIndex(0);
-    const opener = openerRef.current;
-    openerRef.current = null;
-    if (opener?.isConnected) requestAnimationFrame(() => opener.focus());
-    afterClose?.();
-  };
-
-  const closeAnimated = (afterClose) => {
-    if (!isOpenRef.current) return;
-    window.clearTimeout(closeTimer.current);
-    setIsClosing(true);
-    closeTimer.current = window.setTimeout(() => finishClose(afterClose), 150);
-  };
-
   const execute = (command) => {
     if (command.runImmediately) {
       try {
@@ -280,7 +293,7 @@ export default function CommandPalette({ onOpenResume, onProjectDetails, onOpenS
 
   const activeOption = results[selectedIndex];
   return <>
-    <dialog
+    {phase !== 'closed' && <dialog
       ref={dialogRef}
       className={`command-palette-dialog${isClosing ? ' is-closing' : ''}`}
       aria-labelledby="command-palette-title"
@@ -340,7 +353,7 @@ export default function CommandPalette({ onOpenResume, onProjectDetails, onOpenS
 
         <footer className="command-palette-footer"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>↵</kbd> Select</span><span><kbd>Esc</kbd> Close</span><span className="command-palette-footer-brand"><Command aria-hidden="true" /> Quick access</span></footer>
       </div>
-    </dialog>
+    </dialog>}
     <div className={`command-palette-toast${toast ? ' is-visible' : ''}`} role="status" aria-live="polite"><span /><span>{toast}</span></div>
   </>;
 }
