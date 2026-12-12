@@ -1,0 +1,40 @@
+export const BO_MUSIC_DEMO_TRACKS = [
+  {
+    id: 'midnight-echo',
+    title: 'Midnight Echo',
+    artist: 'BO Music · Original Demo',
+    artwork: '/demo/bo-music/artwork/midnight-echo.svg',
+    audio: '/demo/bo-music/audio/midnight-echo.wav',
+    accent: '#f28b68',
+    glow: '242, 139, 104',
+    duration: '0:24',
+    quality: 'WAV · Original instrumental',
+    description: 'Warm amber and coral tones with a soft, late-night pulse.',
+  },
+  {
+    id: 'ocean-drive',
+    title: 'Ocean Drive',
+    artist: 'BO Music · Original Demo',
+    artwork: '/demo/bo-music/artwork/ocean-drive.svg',
+    audio: '/demo/bo-music/audio/ocean-drive.wav',
+    accent: '#56c8d8',
+    glow: '86, 200, 216',
+    duration: '0:24',
+    quality: 'WAV · Original instrumental',
+    description: 'A cool cyan palette with a calm, open-air feel.',
+  },
+  {
+    id: 'purple-sky',
+    title: 'Purple Sky',
+    artist: 'BO Music · Original Demo',
+    artwork: '/demo/bo-music/artwork/purple-sky.svg',
+    audio: '/demo/bo-music/audio/purple-sky.wav',
+    accent: '#aa91ec',
+    glow: '170, 145, 236',
+    duration: '0:24',
+    quality: 'WAV · Original instrumental',
+    description: 'A restrained violet and indigo ambient composition.',
+  },
+];
+
+export const BO_MUSIC_RELEASE_URL = 'https://github.com/boulouizsimohamed-tech/BO-Music-Releases';

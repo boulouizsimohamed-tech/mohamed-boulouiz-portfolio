@@ -5,6 +5,7 @@ import Hero from './components/Hero';
 import About from './components/About';
 import SkillsMatrix from './components/SkillsMatrix';
 import Projects from './components/Projects';
+import InteractiveAppShowcase from './components/InteractiveAppShowcase';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ResumeModal from './components/ResumeModal';
@@ -33,6 +34,9 @@ export default function App() {
 
         {/* Projects Showcase */}
         <Projects />
+
+        {/* BO Music interactive web demo */}
+        <InteractiveAppShowcase />
 
         {/* Contact Section */}
         <Contact />
