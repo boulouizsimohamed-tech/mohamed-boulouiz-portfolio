@@ -160,6 +160,7 @@ export default function useBoMusicDemoAudio() {
     if (audioRef.current?.paused) play();
     else audioRef.current?.pause();
   }, [play]);
+  const pause = useCallback(() => audioRef.current?.pause(), []);
 
   const selectTrack = useCallback((nextIndex) => {
     const next = (nextIndex + BO_MUSIC_DEMO_TRACKS.length) % BO_MUSIC_DEMO_TRACKS.length;
@@ -202,7 +203,7 @@ export default function useBoMusicDemoAudio() {
   return {
     track, trackIndex, tracks: BO_MUSIC_DEMO_TRACKS, isPlaying, currentTime, duration,
     volume, isMuted, shuffle, repeatMode, eqPreset, setEqPreset, customEq, setCustomEq,
-    isLoading, error, togglePlay, play, pause: () => audioRef.current?.pause(),
+    isLoading, error, togglePlay, play, pause,
     selectTrack, next, previous, setVolume, toggleMute, seek, toggleShuffle: () => setShuffle((value) => !value), cycleRepeat,
   };
 }

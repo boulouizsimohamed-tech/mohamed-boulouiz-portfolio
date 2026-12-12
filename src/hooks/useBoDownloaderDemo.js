@@ -70,9 +70,10 @@ export default function useBoDownloaderDemo() {
   }, []);
 
   const selectMediaType = useCallback((type) => {
+    window.clearTimeout(inspectionTimer.current);
     setMediaType(type);
     setQuality(type === 'video' ? preferences.videoQuality : preferences.audioQuality);
-    setInspection((current) => current.status === 'ready' ? { ...current, media: null, status: 'idle' } : current);
+    setInspection({ status: 'idle', error: '', media: null });
   }, [preferences.audioQuality, preferences.videoQuality]);
 
   const startDownload = useCallback(() => {
