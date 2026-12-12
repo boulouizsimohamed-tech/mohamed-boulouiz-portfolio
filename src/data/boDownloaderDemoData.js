@@ -7,21 +7,21 @@ export const BO_DOWNLOADER_AUDIO_QUALITIES = ['320 kbps', '192 kbps', '128 kbps'
 
 export const BO_DOWNLOADER_PLATFORMS = [
   { name: 'YouTube', icon: 'youtube' },
-  { name: 'TikTok', icon: 'video' },
+  { name: 'TikTok', icon: 'tiktok' },
   { name: 'Instagram', icon: 'instagram' },
-  { name: 'X (Twitter)', icon: 'at' },
-  { name: 'Reddit', icon: 'message' },
+  { name: 'X (Twitter)', icon: 'x' },
+  { name: 'Reddit', icon: 'reddit' },
   { name: 'Facebook', icon: 'facebook' },
-  { name: 'Vimeo', icon: 'play' },
-  { name: 'SoundCloud', icon: 'music' },
-  { name: 'Dailymotion', icon: 'circle' },
-  { name: 'Web Media', icon: 'globe' },
+  { name: 'Vimeo', icon: 'vimeo' },
+  { name: 'SoundCloud', icon: 'soundcloud' },
+  { name: 'Dailymotion', icon: 'dailymotion' },
+  { name: 'Web Media', icon: 'web' },
 ];
 
 export const BO_DOWNLOADER_DEMO_MEDIA = {
   title: 'Golden Hour Drive',
   creator: 'BO Demo Channel',
   duration: '02:48',
-  thumbnail: '/images/bo-downloader/banner-showcase.jpg',
+  thumbnail: '/demo/bo-downloader/media-preview.svg',
   description: 'A sample preview used to demonstrate the local interface.',
 };

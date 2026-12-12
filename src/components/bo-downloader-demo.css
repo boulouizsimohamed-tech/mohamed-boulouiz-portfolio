@@ -52,6 +52,7 @@
 .bd-platform-list { display: flex; flex-wrap: wrap; gap: 1.5cqw; }
 .bd-platform-chip { display: inline-flex; align-items: center; gap: 1.5cqw; min-height: 7.4cqw; padding: 0 2.2cqw; border: 1px solid rgb(var(--bd-gold-rgb) / .24); border-radius: 99px; background: linear-gradient(110deg, rgb(var(--bd-gold-rgb) / .1), rgb(255 255 255 / .035)); color: #ead5a7; font-size: 2.15cqw; white-space: nowrap; }
 .bd-platform-chip svg { width: 3.2cqw; height: 3.2cqw; color: #edcc84; }
+.bd-platform-chip img { display: block; flex: none; width: 3.2cqw; height: 3.2cqw; object-fit: contain; }
 .bd-step { display: grid; grid-template-columns: 8cqw 1fr auto; align-items: center; gap: 2.5cqw; padding: 2.3cqw 2.5cqw; border: 1px solid rgb(255 255 255 / .08); border-radius: 2.5cqw; background: rgb(255 255 255 / .035); }
 .bd-step > b { color: var(--bd-gold); font: 700 2.4cqw 'JetBrains Mono', monospace; }
 .bd-step > div { display: grid; gap: .8cqw; }

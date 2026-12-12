@@ -1,29 +1,14 @@
 import React from 'react';
 import {
-  AtSign, Camera, Check, ChevronRight, Circle, Clock3, Clipboard, Download,
-  FileAudio2, FileVideo2, FolderDown, Globe2, Link2, LoaderCircle,
-  MessageCircle, Music2, Pause, Play, RotateCcw, Settings2, Trash2, Video,
+  Check, ChevronRight, Clock3, Clipboard, Download, FileAudio2, FileVideo2,
+  FolderDown, Globe2, Link2, LoaderCircle, Pause, Play, RotateCcw, Settings2, Trash2,
   Wifi, X,
 } from 'lucide-react';
 import { BO_DOWNLOADER_PLATFORMS } from '../data/boDownloaderDemoData';
 import './bo-downloader-demo.css';
 
-const PLATFORM_ICONS = {
-  youtube: Video,
-  video: Video,
-  instagram: Camera,
-  at: AtSign,
-  message: MessageCircle,
-  facebook: Circle,
-  play: Play,
-  music: Music2,
-  circle: Circle,
-  globe: Globe2,
-};
-
 function PlatformChip({ name, icon }) {
-  const Icon = PLATFORM_ICONS[icon] || Globe2;
-  return <span className="bd-platform-chip"><Icon aria-hidden="true" /><span>{name}</span></span>;
+  return <span className="bd-platform-chip">{icon === 'web' ? <Globe2 aria-hidden="true" /> : <img src={`/icons/bo-downloader/platforms/${icon}.svg`} alt="" />}<span>{name}</span></span>;
 }
 
 function DemoMediaCard({ demo }) {

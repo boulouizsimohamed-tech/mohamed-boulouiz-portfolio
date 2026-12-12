@@ -21,9 +21,10 @@ export default function useBoDownloaderDemo() {
   const [downloads, setDownloads] = useState([]);
   const [preferences, setPreferences] = useState(initialPreferences);
   const inspectionTimer = useRef(null);
+  const hasActiveDownloads = downloads.some((download) => download.status === 'active');
 
   useEffect(() => {
-    if (!downloads.some((download) => download.status === 'active')) return undefined;
+    if (!hasActiveDownloads) return undefined;
     const timer = window.setInterval(() => {
       setDownloads((items) => items.map((item) => {
         if (item.status !== 'active') return item;
@@ -32,7 +33,7 @@ export default function useBoDownloaderDemo() {
       }));
     }, 500);
     return () => window.clearInterval(timer);
-  }, [downloads]);
+  }, [hasActiveDownloads]);
 
   useEffect(() => () => window.clearTimeout(inspectionTimer.current), []);
 
