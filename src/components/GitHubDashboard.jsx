@@ -1,18 +1,31 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowUpRight, RefreshCw } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, CalendarDays, Code2, ExternalLink, GitFork, RefreshCw, Star } from 'lucide-react';
 import { githubDashboardConfig } from '../data/githubDashboard';
 import { GithubIcon } from './Icons';
+import TechnologyIcon from './TechnologyIcon';
 import ScrollReveal from './ScrollReveal';
 import './github-dashboard.css';
 
 const SNAPSHOT_KEY = 'github-dashboard-public-snapshot-v1';
 const REFRESH_COOLDOWN_MS = 60_000;
 const REFRESH_COOLDOWN_KEY = 'github-dashboard-refresh-until-v1';
+const LANGUAGE_COLORS = {
+  JavaScript: '#f1e05a', TypeScript: '#3178c6', CSS: '#663399', HTML: '#e34c26', Dart: '#00b4ab',
+  Python: '#3572a5', PHP: '#4f5d95', Kotlin: '#a97bff', Java: '#b07219', Swift: '#f05138',
+  Shell: '#89e051', Go: '#00add8', Rust: '#dea584', Ruby: '#701516', C: '#555555', 'C++': '#f34b7d',
+  'C#': '#178600', Vue: '#41b883', Svelte: '#ff3e00', Markdown: '#083fa1',
+};
+const LANGUAGE_TECH_ICONS = { Dart: 'Dart', Python: 'Python' };
+const LANGUAGE_LOGOS = {
+  JavaScript: '/icons/languages/javascript.svg',
+  CSS: '/icons/languages/css3.svg',
+  HTML: '/icons/languages/html5.svg',
+};
 
 function readSnapshot() {
   try {
     const saved = localStorage.getItem(SNAPSHOT_KEY);
-    return saved ? JSON.parse(saved) : null;
+    return saved ? { ...JSON.parse(saved), cacheState: 'client-cached' } : null;
   } catch {
     return null;
   }
@@ -31,6 +44,189 @@ function formatTimestamp(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return 'Not synced yet';
   return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+}
+
+function formatRelative(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'date unavailable';
+  const seconds = Math.round((date.getTime() - Date.now()) / 1000);
+  const units = [['year', 31_536_000], ['month', 2_592_000], ['week', 604_800], ['day', 86_400], ['hour', 3_600], ['minute', 60]];
+  const [unit, size] = units.find(([, unitSeconds]) => Math.abs(seconds) >= unitSeconds) || ['minute', 60];
+  return new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(Math.round(seconds / size), unit);
+}
+
+function useRevealOnView() {
+  const nodeRef = useRef(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setVisible(true);
+      return undefined;
+    }
+    const node = nodeRef.current;
+    if (!node || !('IntersectionObserver' in window)) {
+      setVisible(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setVisible(true);
+      observer.disconnect();
+    }, { threshold: .12 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return [nodeRef, visible];
+}
+
+function LanguageMark({ name, color }) {
+  const image = LANGUAGE_LOGOS[name];
+  if (image) return <img className="gh-language-icon" src={image} alt="" aria-hidden="true" loading="lazy" decoding="async" />;
+  const technologyName = LANGUAGE_TECH_ICONS[name];
+  if (technologyName) return <TechnologyIcon name={technologyName} size={16} className="gh-language-icon" />;
+  return <span className="gh-language-swatch" style={{ '--gh-language-color': color }} />;
+}
+
+function AnimatedNumber({ value, unavailableLabel = 'Unavailable' }) {
+  const elementRef = useRef(null);
+  const [displayValue, setDisplayValue] = useState(0);
+
+  useEffect(() => {
+    if (!Number.isFinite(value)) return undefined;
+    const node = elementRef.current;
+    if (!node || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      setDisplayValue(value);
+      return undefined;
+    }
+
+    let frame = 0;
+    let started = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || started) return;
+      started = true;
+      const startTime = performance.now();
+      const duration = 780;
+      const animate = (now) => {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setDisplayValue(Math.round(value * eased));
+        if (progress < 1) frame = requestAnimationFrame(animate);
+      };
+      frame = requestAnimationFrame(animate);
+      observer.disconnect();
+    }, { threshold: .4 });
+    observer.observe(node);
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+  }, [value]);
+
+  if (!Number.isFinite(value)) return <span>{unavailableLabel}</span>;
+  return <span ref={elementRef}>{new Intl.NumberFormat().format(displayValue)}</span>;
+}
+
+function StatisticsGrid({ statistics }) {
+  const stats = [
+    { label: 'Public repositories', value: statistics?.publicRepositories, icon: Code2, note: 'Visible repositories' },
+    { label: 'Stars received', value: statistics?.stars, icon: Star, note: 'Across public repositories' },
+    { label: 'Forks received', value: statistics?.forks, icon: GitFork, note: 'Across public repositories' },
+    { label: 'Followers', value: statistics?.followers, icon: GithubIcon, note: 'GitHub community' },
+    { label: 'Public contributions', value: statistics?.publicContributions, icon: CalendarDays, note: statistics?.publicContributions == null ? 'Calendar unavailable' : 'Last 12 months' },
+  ];
+
+  return <div className="gh-stat-grid gh-stat-slot" aria-label="GitHub public statistics">
+    {stats.map(({ label, value, icon: Icon, note }) => <article className="gh-card gh-stat-card" key={label}>
+      <span className="gh-stat-icon"><Icon aria-hidden="true" /></span>
+      <strong className="gh-stat-value"><AnimatedNumber value={value} /></strong>
+      <span className="gh-stat-label">{label}</span><small>{note}</small>
+    </article>)}
+  </div>;
+}
+
+function ContributionHeatmap({ calendar, unavailableReason }) {
+  const [cardRef, visible] = useRevealOnView();
+  if (!calendar?.weeks?.length) return <article className="gh-card gh-contribution-card gh-heatmap-slot">
+    <div className="gh-card-heading"><div><span className="gh-eyebrow"><CalendarDays aria-hidden="true" /> Public contribution calendar</span><h3>Contribution activity</h3></div></div>
+    <div className="gh-unavailable-state"><span className="gh-calendar-mark" aria-hidden="true">▦</span><strong>Calendar unavailable</strong><p>{unavailableReason || 'GitHub did not provide a public-only contribution calendar for this sync. No contribution values are estimated.'}</p></div>
+  </article>;
+
+  const dayName = (date) => new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+  const weekCount = calendar.weeks.length;
+  return <article ref={cardRef} className={`gh-card gh-contribution-card gh-heatmap-slot gh-reveal-on-view${visible ? ' is-visible' : ''}`}>
+    <div className="gh-card-heading"><div><span className="gh-eyebrow"><CalendarDays aria-hidden="true" /> Public contribution calendar</span><h3><AnimatedNumber value={calendar.totalContributions} /> contributions</h3></div><span className="gh-calendar-window">Last 12 months</span></div>
+    <div className="gh-calendar-scroll" role="group" aria-label="Daily public GitHub contributions over the last 12 months">
+      <div className="gh-calendar-inner" style={{ '--gh-week-count': weekCount }}>
+        <div className="gh-month-row" aria-hidden="true">{calendar.months.map((month) => <span key={`${month.year}-${month.name}`} style={{ gridColumn: `${month.weekIndex + 1} / span ${month.totalWeeks}` }}>{month.name}</span>)}</div>
+        <div className="gh-calendar-main"><div className="gh-weekday-labels" aria-hidden="true"><span>Sun</span><span></span><span>Tue</span><span></span><span>Thu</span><span></span><span>Sat</span></div>
+          <div className="gh-week-columns">{calendar.weeks.map((week, weekIndex) => <div className="gh-week-column" key={weekIndex}>
+            {Array.from({ length: 7 }, (_, weekday) => {
+              const day = week.find((item) => item.weekday === weekday);
+              if (!day) return <span className="gh-calendar-empty-day" key={`empty-${weekday}`} aria-hidden="true" />;
+              const intensity = day.contributionCount === 0 ? 0 : Math.min(4, Math.max(1, Math.ceil(day.contributionCount / Math.max(1, calendar.maxDailyContributions / 4))));
+              return <span key={day.date} className={`gh-calendar-day gh-level-${intensity}`} title={`${dayName(day.date)} · ${day.contributionCount} public contributions`} aria-label={`${dayName(day.date)}: ${day.contributionCount} public contributions`} />;
+            })}
+          </div>)}</div>
+        </div>
+      </div>
+    </div>
+    <div className="gh-calendar-footer"><span>Most active: {calendar.mostActiveDay ? `${dayName(calendar.mostActiveDay.date)} · ${calendar.mostActiveDay.contributionCount}` : '—'}</span><span className="gh-calendar-legend"><span>Less</span>{[0, 1, 2, 3, 4].map((level) => <i className={`gh-calendar-day gh-level-${level}`} key={level} />)}<span>More</span></span></div>
+  </article>;
+}
+
+function LanguageDistribution({ languages, coverage }) {
+  const [cardRef, visible] = useRevealOnView();
+  const totals = useMemo(() => {
+    const totalBytes = languages.reduce((sum, language) => sum + language.bytes, 0);
+    let cumulative = 0;
+    const items = languages.map((language) => {
+      const percentage = totalBytes ? (language.bytes / totalBytes) * 100 : 0;
+      const start = cumulative;
+      cumulative += percentage;
+      return { ...language, percentage, color: LANGUAGE_COLORS[language.name] || '#a1a1aa', start, end: cumulative };
+    });
+    const gradient = items.length ? `conic-gradient(${items.map((item) => `${item.color} ${item.start}% ${item.end}%`).join(', ')})` : 'conic-gradient(#a1a1aa 0 100%)';
+    return { totalBytes, items, gradient };
+  }, [languages]);
+
+  return <article ref={cardRef} className={`gh-card gh-language-card gh-language-slot gh-reveal-on-view${visible ? ' is-visible' : ''}`}>
+    <div className="gh-card-heading"><div><span className="gh-eyebrow"><Code2 aria-hidden="true" /> Language distribution</span><h3>Repository languages</h3></div></div>
+    {totals.totalBytes ? <>
+      <div className="gh-language-layout"><div className="gh-donut" style={{ '--gh-language-gradient': totals.gradient }} role="img" aria-label={totals.items.map((item) => `${item.name} ${item.percentage.toFixed(1)} percent`).join(', ')}><div><strong>{totals.items.length}</strong><span>languages</span></div></div>
+        <ul className="gh-language-list">{totals.items.map((item) => <li key={item.name} title={`${item.name}: ${item.percentage.toFixed(1)}% (${new Intl.NumberFormat().format(item.bytes)} bytes)`}>
+          <LanguageMark name={item.name} color={item.color} />
+          <span className="gh-language-name">{item.name}</span><strong>{item.percentage.toFixed(1)}%</strong>
+        </li>)}</ul></div>
+      <p className="gh-chart-caption">Calculated from GitHub language byte counts for {coverage.includedRepositories} of {coverage.totalRepositories} public repositories{coverage.partial ? ' (most recently updated subset)' : ''}.</p>
+    </> : <div className="gh-empty-inline">Language byte counts are not available yet.</div>}
+  </article>;
+}
+
+function RepositoryExplorer({ repositories, repositoriesComplete }) {
+  const [sortBy, setSortBy] = useState('updated');
+  const [languageFilter, setLanguageFilter] = useState('all');
+  const [visibleCount, setVisibleCount] = useState(6);
+  const languages = useMemo(() => [...new Set(repositories.map((repository) => repository.language).filter(Boolean))].sort(), [repositories]);
+  const filteredRepositories = useMemo(() => repositories
+    .filter((repository) => languageFilter === 'all' || repository.language === languageFilter)
+    .sort((a, b) => sortBy === 'stars' ? b.stars - a.stars || Date.parse(b.updatedAt) - Date.parse(a.updatedAt) : Date.parse(b.updatedAt) - Date.parse(a.updatedAt)), [repositories, languageFilter, sortBy]);
+  const visibleRepositories = filteredRepositories.slice(0, visibleCount);
+
+  useEffect(() => setVisibleCount(6), [sortBy, languageFilter]);
+
+  return <article className="gh-card gh-repository-card gh-repos-slot">
+    <div className="gh-card-heading gh-repository-heading"><div><span className="gh-eyebrow"><GithubIcon aria-hidden="true" /> Public repository explorer</span><h3>Open-source projects</h3></div>
+      <div className="gh-repo-controls"><label><span className="sr-only">Sort repositories</span><select value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="updated">Recently updated</option><option value="stars">Most starred</option></select></label>
+        <label><span className="sr-only">Filter by programming language</span><select value={languageFilter} onChange={(event) => setLanguageFilter(event.target.value)}><option value="all">All languages</option>{languages.map((language) => <option key={language} value={language}>{language}</option>)}</select></label>
+      </div>
+    </div>
+    <div className="gh-repository-list">{visibleRepositories.map((repository) => <div className="gh-repository-row" key={repository.id}>
+      <div className="gh-repository-main"><a href={repository.url} target="_blank" rel="noopener noreferrer">{repository.name}<ExternalLink aria-hidden="true" /></a><p>{repository.description || 'Public repository'}</p>
+        <div className="gh-repository-meta">{repository.language && <span><i style={{ '--gh-language-color': LANGUAGE_COLORS[repository.language] || '#a1a1aa' }} />{repository.language}</span>}<span><Star aria-hidden="true" />{repository.stars}</span><span><GitFork aria-hidden="true" />{repository.forks}</span><span>Updated {formatRelative(repository.updatedAt)}</span></div>
+      </div>
+    </div>)}
+      {!visibleRepositories.length && <div className="gh-empty-inline">No public repositories match this language.</div>}
+    </div>
+    {!repositoriesComplete && <p className="gh-chart-caption">The repository list reached the API pagination limit; totals are marked unavailable when the full public list is not included.</p>}
+    {visibleCount < filteredRepositories.length && <button type="button" className="gh-show-more" onClick={() => setVisibleCount((count) => count + 6)}>Show more repositories <ArrowUpRight aria-hidden="true" /></button>}
+  </article>;
 }
 
 function SkeletonCard({ className = '' }) {
@@ -55,7 +251,7 @@ function ProfileCard({ profile }) {
       <div><strong>{profile ? profile.followers : '—'}</strong><span>Followers</span></div>
       <div><strong>{profile ? profile.following : '—'}</strong><span>Following</span></div>
     </div>
-    <div className="gh-profile-bottom"><span>On GitHub since {profile?.createdAt ? new Date(profile.createdAt).getFullYear() : '—'}</span>
+    <div className="gh-profile-bottom"><span>On GitHub since {profile?.createdAt ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(profile.createdAt)) : '—'}</span>
       <a className="gh-inline-link" href={profile?.url || githubDashboardConfig.profileUrl} target="_blank" rel="noopener noreferrer">View profile <ArrowUpRight aria-hidden="true" /></a>
     </div>
   </article>;
@@ -63,7 +259,7 @@ function ProfileCard({ profile }) {
 
 export default function GitHubDashboard() {
   const [snapshot, setSnapshot] = useState(readSnapshot);
-  const [loading, setLoading] = useState(!readSnapshot());
+  const [loading, setLoading] = useState(() => !snapshot);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [refreshUntil, setRefreshUntil] = useState(readRefreshDeadline);
@@ -77,9 +273,14 @@ export default function GitHubDashboard() {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'GitHub data is temporarily unavailable.');
         if (!active) return;
-        setSnapshot(data);
+        const edgeCache = (response.headers.get('x-vercel-cache') || '').toLowerCase();
+        const responseCache = response.headers.get('x-github-dashboard-cache');
+        const receivedData = edgeCache === 'hit' || edgeCache === 'stale' || responseCache === 'HIT'
+          ? { ...data, cacheState: edgeCache === 'stale' ? 'stale' : 'cached' }
+          : data;
+        setSnapshot(receivedData);
         setError('');
-        try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(data)); } catch { /* Storage is optional. */ }
+        try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(receivedData)); } catch { /* Storage is optional. */ }
       } catch (loadError) {
         if (active) setError(loadError.message || 'GitHub data is temporarily unavailable.');
       } finally {
@@ -108,9 +309,10 @@ export default function GitHubDashboard() {
       const response = await fetch('/api/github-dashboard?refresh=1', { cache: 'no-store' });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'GitHub refresh failed.');
-      setSnapshot(data);
+      const receivedData = { ...data, cacheState: data.stale ? 'stale' : 'refreshed' };
+      setSnapshot(receivedData);
       setError('');
-      try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(data)); } catch { /* Storage is optional. */ }
+      try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(receivedData)); } catch { /* Storage is optional. */ }
     } catch (refreshError) {
       setError(refreshError.message || 'GitHub refresh failed.');
     } finally {
@@ -124,7 +326,7 @@ export default function GitHubDashboard() {
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <ScrollReveal direction="up">
         <div className="gh-section-heading">
-          <div><span className="gh-section-kicker">05 // DEVELOPER COMMAND CENTER</span><h2>Behind the Code.</h2><p>Explore my development activity, technologies, and open-source projects.</p></div>
+          <div><span className="gh-section-kicker">04 // DEVELOPER COMMAND CENTER</span><h2>Behind the Code.</h2><p>Explore my development activity, technologies, and open-source projects.</p></div>
           <div className="gh-sync-control">
             <div className="gh-sync-copy" aria-live="polite"><span>{refreshing ? 'Syncing public data…' : isCached ? 'Cached public data' : snapshot ? 'Last successful sync' : loading ? 'Connecting to GitHub…' : 'Sync unavailable'}</span><time dateTime={snapshot?.fetchedAt || undefined}>{formatTimestamp(snapshot?.fetchedAt)}</time></div>
             <button type="button" className="gh-refresh-button" onClick={refreshDashboard} disabled={refreshing || cooldownSeconds > 0} aria-label={cooldownSeconds ? `Refresh available in ${cooldownSeconds} seconds` : 'Refresh GitHub data'} title={cooldownSeconds ? `Available in ${cooldownSeconds}s` : 'Refresh public GitHub data'}><RefreshCw aria-hidden="true" className={refreshing ? 'gh-spin' : ''} />{cooldownSeconds ? `${cooldownSeconds}s` : 'Refresh'}</button>
@@ -140,13 +342,10 @@ export default function GitHubDashboard() {
           <SkeletonCard className="gh-profile-slot" /><SkeletonCard className="gh-heatmap-slot" /><SkeletonCard className="gh-stat-slot" /><SkeletonCard className="gh-repos-slot" /><SkeletonCard className="gh-language-slot" />
         </> : <>
           <ProfileCard profile={snapshot?.profile} />
-          <article className="gh-card gh-contribution-card gh-heatmap-slot">
-            <span className="gh-eyebrow">Public contribution calendar</span>
-            <div className="gh-unavailable-state"><span className="gh-calendar-mark" aria-hidden="true">▦</span><strong>{snapshot?.contributionCalendar ? `${snapshot.contributionCalendar.totalContributions} public contributions` : 'Calendar unavailable'}</strong><p>{snapshot?.contributionUnavailableReason || 'GitHub did not provide a public-only contribution calendar for this sync. No contribution values are estimated.'}</p></div>
-          </article>
-          <SkeletonCard className="gh-stat-slot" />
-          <SkeletonCard className="gh-repos-slot" />
-          <SkeletonCard className="gh-language-slot" />
+          <ContributionHeatmap calendar={snapshot?.contributionCalendar} unavailableReason={snapshot?.contributionUnavailableReason} />
+          <StatisticsGrid statistics={snapshot?.statistics} />
+          <RepositoryExplorer repositories={snapshot?.repositories || []} repositoriesComplete={snapshot?.repositoriesComplete !== false} />
+          <LanguageDistribution languages={snapshot?.languages || []} coverage={snapshot?.languageCoverage || { includedRepositories: 0, totalRepositories: 0, partial: false }} />
           <article className="gh-card gh-building-card"><span className="gh-eyebrow">Currently building</span><strong>{githubDashboardConfig.currentlyBuilding?.name || 'Not configured'}</strong><p>{githubDashboardConfig.currentlyBuilding?.description || 'A current project has not been explicitly configured yet.'}</p></article>
         </>}
       </div>

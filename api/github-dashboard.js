@@ -202,7 +202,8 @@ async function fetchPublicContributionCalendar(token, onResponse) {
               restrictedContributionsCount
               contributionCalendar {
                 totalContributions
-                weeks { contributionDays { date contributionCount weekday color } }
+                months { name year firstDay totalWeeks }
+                weeks { firstDay contributionDays { date contributionCount weekday contributionLevel } }
               }
             }
           }
@@ -226,7 +227,15 @@ async function fetchPublicContributionCalendar(token, onResponse) {
       calendar: {
         totalContributions: calendar.totalContributions,
         days,
-        months: deriveMonths(days),
+        weeks: calendar.weeks.map((week) => week.contributionDays),
+        maxDailyContributions: Math.max(1, ...days.map((day) => day.contributionCount)),
+        months: calendar.months.map((month) => ({
+          name: month.name,
+          year: month.year,
+          firstDay: month.firstDay,
+          totalWeeks: month.totalWeeks,
+          weekIndex: calendar.weeks.findIndex((week) => week.contributionDays.some((day) => day.date === month.firstDay)),
+        })),
         mostActiveDay: days.reduce((best, day) => (!best || day.contributionCount > best.contributionCount ? day : best), null),
       },
       unavailableReason: null,
@@ -241,34 +250,23 @@ async function fetchPublicContributionCalendar(token, onResponse) {
   }
 }
 
-function deriveMonths(days) {
-  const months = [];
-  days.forEach((day, index) => {
-    const date = new Date(`${day.date}T00:00:00Z`);
-    const key = `${date.getUTCFullYear()}-${date.getUTCMonth()}`;
-    if (date.getUTCDate() === 1 || index === 0) {
-      months.push({ key, label: date.toLocaleString('en', { month: 'short', timeZone: 'UTC' }), index: Math.floor(index / 7) });
-    }
-  });
-  return months;
-}
-
 function buildSanitizedData(profile, repositories, repoComplete, events, languageData, contributionData, rateLimitRemaining, warnings) {
   const stars = repositories.reduce((sum, repository) => sum + repository.stars, 0);
   const forks = repositories.reduce((sum, repository) => sum + repository.forks, 0);
+  const totalPublicRepositories = Number(profile.public_repos) || repositories.length;
   return {
     profile: {
       login: USERNAME,
       name: profile.name || profile.login,
       avatarUrl: safeUrl(profile.avatar_url),
       url: `https://github.com/${USERNAME}`,
-      publicRepositories: Number(profile.public_repos) || repositories.length,
+      publicRepositories: totalPublicRepositories,
       followers: Number(profile.followers) || 0,
       following: Number(profile.following) || 0,
       createdAt: profile.created_at,
     },
     statistics: {
-      publicRepositories: Number(profile.public_repos) || repositories.length,
+      publicRepositories: totalPublicRepositories,
       stars: repoComplete ? stars : null,
       forks: repoComplete ? forks : null,
       followers: Number(profile.followers) || 0,
@@ -279,8 +277,8 @@ function buildSanitizedData(profile, repositories, repoComplete, events, languag
     languages: languageData.languages,
     languageCoverage: {
       includedRepositories: languageData.includedRepositories,
-      totalRepositories: languageData.totalRepositories,
-      partial: languageData.partial,
+      totalRepositories: totalPublicRepositories,
+      partial: languageData.partial || !repoComplete || languageData.includedRepositories < totalPublicRepositories,
     },
     contributionCalendar: contributionData.calendar,
     contributionUnavailableReason: contributionData.unavailableReason,
@@ -303,7 +301,9 @@ async function fetchDashboardData() {
   const [{ data: profile }, repoResult, eventsResult] = await Promise.all([
     fetchGitHub(`${API_BASE}/users/${USERNAME}`, token, observeResponse),
     fetchAllRepositories(token, observeResponse),
-    fetchGitHub(`${API_BASE}/users/${USERNAME}/events/public?per_page=30`, token, observeResponse),
+    fetchGitHub(`${API_BASE}/users/${USERNAME}/events/public?per_page=30`, token, observeResponse)
+      .then(({ data }) => ({ data, error: null }))
+      .catch((error) => ({ data: [], error })),
   ]);
 
   const { repositories, complete: repoComplete } = repoResult;
@@ -313,9 +313,10 @@ async function fetchDashboardData() {
     fetchPublicContributionCalendar(token, observeResponse),
   ]);
 
-  if (languageData.partial) warnings.push(`Language totals include ${languageData.includedRepositories} of ${repositories.length} public repositories.`);
+  if (languageData.partial || !repoComplete || languageData.includedRepositories < Number(profile.public_repos)) warnings.push(`Language totals include ${languageData.includedRepositories} of ${Number(profile.public_repos) || repositories.length} public repositories.`);
   if (!repoComplete) warnings.push('The public repository list was capped at 1,000 repositories.');
-  if (eventsResult.data.length === 0) warnings.push('No recent public activity is available.');
+  if (eventsResult.error) warnings.push('Recent public activity could not be refreshed.');
+  else if (eventsResult.data.length === 0) warnings.push('No recent public activity is available.');
 
   return buildSanitizedData(profile, repositories, repoComplete, events, languageData, contributionData, rateLimitRemaining, warnings);
 }
