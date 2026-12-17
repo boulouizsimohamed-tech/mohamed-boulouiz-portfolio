@@ -187,7 +187,10 @@ function ContributionHeatmap({ calendar, unavailableReason }) {
     <div className="gh-card-heading"><div><span className="gh-eyebrow"><CalendarDays aria-hidden="true" /> Public contribution calendar</span><h3><AnimatedNumber value={calendar.totalContributions} /> contributions</h3></div><span className="gh-calendar-window">Last 12 months</span></div>
     <div className="gh-calendar-scroll" role="group" aria-label="Daily public GitHub contributions over the last 12 months">
       <div className="gh-calendar-inner" style={{ '--gh-week-count': weekCount }}>
-        <div className="gh-month-row" aria-hidden="true">{calendar.months.map((month) => <span key={`${month.year}-${month.name}`} style={{ gridColumn: `${month.weekIndex + 1} / span ${month.totalWeeks}` }}>{month.name}</span>)}</div>
+        <div className="gh-calendar-month-track">
+          <span className="gh-calendar-month-gutter" aria-hidden="true" />
+          <div className="gh-month-row" role="group" aria-label="Months in the contribution calendar">{calendar.months.map((month) => <span key={`${month.year}-${month.name}`} title={`${month.name} ${month.year}`} aria-label={`${month.name} ${month.year}`} style={{ gridColumn: `${month.weekIndex + 1} / span ${month.totalWeeks}` }}>{month.name.slice(0, 3)}</span>)}</div>
+        </div>
         <div className="gh-calendar-main"><div className="gh-weekday-labels" aria-hidden="true"><span>Sun</span><span></span><span>Tue</span><span></span><span>Thu</span><span></span><span>Sat</span></div>
           <div className="gh-week-columns">{calendar.weeks.map((week, weekIndex) => <div className="gh-week-column" key={weekIndex}>
             {Array.from({ length: 7 }, (_, weekday) => {

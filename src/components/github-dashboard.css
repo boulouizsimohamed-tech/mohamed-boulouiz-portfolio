@@ -58,9 +58,10 @@
 .gh-calendar-window { color: #a1a1aa; font: 9px 'JetBrains Mono', monospace; }
 .gh-calendar-scroll { overflow-x: auto; margin-top: 16px; padding: 0 1px 4px; scrollbar-width: thin; scrollbar-color: rgb(161 161 170 / .35) transparent; }
 .gh-calendar-inner { min-width: 580px; }
-.gh-month-row { display: grid; grid-template-columns: repeat(var(--gh-week-count), minmax(0, 1fr)); height: 18px; color: #71717a; font: 9px 'JetBrains Mono', monospace; }
-.dark .gh-month-row { color: #a1a1aa; }
-.gh-month-row span { overflow: hidden; white-space: nowrap; }
+.gh-calendar-month-track { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: start; gap: 7px; min-height: 14px; margin-bottom: 12px; }
+.gh-month-row { display: grid; grid-template-columns: repeat(var(--gh-week-count), minmax(0, 1fr)); column-gap: 3px; min-height: 14px; overflow: visible; color: #52525b; font: 700 10px/14px 'Plus Jakarta Sans', sans-serif; letter-spacing: .015em; }
+.dark .gh-month-row { color: #d4d4d8; }
+.gh-month-row span { min-width: 0; overflow: visible; white-space: nowrap; }
 .gh-calendar-main { display: grid; grid-template-columns: 26px 1fr; gap: 7px; }
 .gh-weekday-labels { display: grid; grid-template-rows: repeat(7, 10px); gap: 3px; color: #a1a1aa; font: 8px 'JetBrains Mono', monospace; }
 .gh-weekday-labels span { line-height: 10px; }
