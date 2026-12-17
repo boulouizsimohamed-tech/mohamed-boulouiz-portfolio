@@ -1,0 +1,81 @@
+.github-dashboard-section { --gh-green: #22c55e; --gh-card-light: rgb(255 255 255 / .82); --gh-card-dark: rgb(14 15 18 / .82); }
+.gh-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+.gh-section-kicker, .gh-eyebrow { display: inline-flex; align-items: center; gap: 7px; color: #71717a; font: 700 10px 'JetBrains Mono', monospace; letter-spacing: .13em; text-transform: uppercase; }
+.dark .gh-section-kicker, .dark .gh-eyebrow { color: #a1a1aa; }
+.gh-section-heading h2 { margin-top: 8px; color: #09090b; font: 900 clamp(2rem, 5vw, 3.3rem) Outfit, sans-serif; letter-spacing: -.055em; line-height: 1.05; }
+.dark .gh-section-heading h2 { color: #fafafa; }
+.gh-section-heading p { margin-top: 10px; color: #71717a; font-size: 14px; }
+.dark .gh-section-heading p { color: #a1a1aa; }
+.gh-sync-control { display: flex; align-items: center; gap: 12px; }
+.gh-sync-copy { display: grid; gap: 3px; color: #71717a; font-size: 10px; text-align: right; }
+.gh-sync-copy time { color: #a1a1aa; font: 10px 'JetBrains Mono', monospace; }
+.dark .gh-sync-copy { color: #a1a1aa; }
+.dark .gh-sync-copy time { color: #71717a; }
+.gh-refresh-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 88px; min-height: 38px; padding: 0 12px; border: 1px solid rgb(34 197 94 / .4); border-radius: 999px; background: rgb(34 197 94 / .08); color: #15803d; font-size: 11px; font-weight: 700; cursor: pointer; transition: transform .18s ease, background .18s ease, border-color .18s ease; }
+.dark .gh-refresh-button { color: #86efac; }
+.gh-refresh-button:hover:not(:disabled) { transform: translateY(-1px); border-color: rgb(34 197 94 / .7); background: rgb(34 197 94 / .14); }
+.gh-refresh-button:focus-visible { outline: 2px solid #22c55e; outline-offset: 3px; }
+.gh-refresh-button:disabled { cursor: not-allowed; opacity: .56; }
+.gh-refresh-button svg { width: 13px; height: 13px; }
+.gh-spin { animation: gh-spin .9s linear infinite; }
+.gh-bento-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+.gh-card { position: relative; min-width: 0; overflow: hidden; border: 1px solid rgb(161 161 170 / .26); border-radius: 22px; background: var(--gh-card-light); box-shadow: 0 14px 44px rgb(0 0 0 / .045), inset 0 1px 0 rgb(255 255 255 / .8); backdrop-filter: blur(16px); transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease; }
+.dark .gh-card { border-color: rgb(82 82 91 / .56); background: var(--gh-card-dark); box-shadow: 0 18px 50px rgb(0 0 0 / .24), inset 0 1px 0 rgb(255 255 255 / .035); }
+.gh-card:hover { transform: translateY(-2px); border-color: rgb(34 197 94 / .35); box-shadow: 0 18px 45px rgb(0 0 0 / .08), 0 0 28px rgb(34 197 94 / .06); }
+.gh-profile-card { grid-column: span 4; padding: 21px; }
+.gh-profile-topline, .gh-profile-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gh-profile-topline .gh-eyebrow svg { width: 14px; height: 14px; color: #22c55e; }
+.gh-live-dot { display: inline-flex; align-items: center; gap: 6px; color: #15803d; font: 10px 'JetBrains Mono', monospace; }
+.dark .gh-live-dot { color: #86efac; }
+.gh-profile-main { display: flex; align-items: center; gap: 14px; margin: 25px 0 22px; }
+.gh-avatar { width: 66px; height: 66px; flex: none; border: 2px solid rgb(34 197 94 / .45); border-radius: 20px; object-fit: cover; box-shadow: 0 0 0 5px rgb(34 197 94 / .08); }
+.gh-avatar-fallback { display: grid; place-items: center; background: #18181b; color: white; font: 800 20px Outfit, sans-serif; }
+.gh-profile-name { min-width: 0; }
+.gh-profile-name h3 { overflow: hidden; color: #18181b; font: 800 19px Outfit, sans-serif; letter-spacing: -.035em; text-overflow: ellipsis; white-space: nowrap; }
+.dark .gh-profile-name h3 { color: #fafafa; }
+.gh-profile-name p { margin-top: 4px; color: #71717a; font: 11px 'JetBrains Mono', monospace; }
+.dark .gh-profile-name p { color: #a1a1aa; }
+.gh-profile-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px 0; border-top: 1px solid rgb(161 161 170 / .22); border-bottom: 1px solid rgb(161 161 170 / .22); }
+.dark .gh-profile-metrics { border-color: rgb(82 82 91 / .42); }
+.gh-profile-metrics div { display: grid; gap: 4px; }
+.gh-profile-metrics strong { color: #18181b; font: 800 17px Outfit, sans-serif; }
+.dark .gh-profile-metrics strong { color: #fafafa; }
+.gh-profile-metrics span, .gh-profile-bottom > span { color: #71717a; font-size: 9px; }
+.dark .gh-profile-metrics span, .dark .gh-profile-bottom > span { color: #a1a1aa; }
+.gh-profile-bottom { margin-top: 15px; }
+.gh-inline-link { display: inline-flex; align-items: center; gap: 4px; color: #15803d; font-size: 10px; font-weight: 700; }
+.dark .gh-inline-link { color: #86efac; }
+.gh-inline-link svg { width: 12px; height: 12px; }
+.gh-heatmap-slot { grid-column: span 8; }
+.gh-contribution-card { min-height: 235px; padding: 21px; }
+.gh-unavailable-state { display: grid; justify-items: center; max-width: 440px; margin: 25px auto 0; text-align: center; }
+.gh-calendar-mark { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 12px; border: 1px solid rgb(34 197 94 / .3); border-radius: 15px; background: rgb(34 197 94 / .08); color: #16a34a; font-size: 21px; }
+.dark .gh-calendar-mark { color: #86efac; }
+.gh-unavailable-state strong { color: #27272a; font: 700 13px Outfit, sans-serif; }
+.dark .gh-unavailable-state strong { color: #f4f4f5; }
+.gh-unavailable-state p { margin-top: 7px; color: #71717a; font-size: 10px; line-height: 1.55; }
+.dark .gh-unavailable-state p { color: #a1a1aa; }
+.gh-stat-slot { grid-column: span 12; min-height: 112px; }
+.gh-repos-slot { grid-column: span 7; min-height: 250px; }
+.gh-language-slot { grid-column: span 5; min-height: 250px; }
+.gh-building-card { grid-column: span 5; min-height: 160px; padding: 20px; }
+.gh-building-card strong { display: block; margin-top: 16px; color: #18181b; font: 800 18px Outfit, sans-serif; }
+.dark .gh-building-card strong { color: #fafafa; }
+.gh-building-card p { margin-top: 7px; color: #71717a; font-size: 11px; line-height: 1.5; }
+.dark .gh-building-card p { color: #a1a1aa; }
+.gh-notice { margin: -10px 0 16px; padding: 10px 13px; border: 1px solid rgb(245 158 11 / .3); border-radius: 12px; background: rgb(245 158 11 / .08); color: #92400e; font-size: 11px; }
+.dark .gh-notice { color: #fcd34d; }
+.gh-notice-error { border-color: rgb(239 68 68 / .34); background: rgb(239 68 68 / .08); color: #b91c1c; }
+.dark .gh-notice-error { color: #fca5a5; }
+.gh-data-footnote { margin-top: 13px; color: #a1a1aa; font: 9px 'JetBrains Mono', monospace; text-align: right; }
+.gh-skeleton-card { display: grid; align-content: start; gap: 15px; padding: 22px; }
+.gh-skeleton { display: block; height: 11px; border-radius: 999px; background: linear-gradient(90deg, rgb(161 161 170 / .12), rgb(161 161 170 / .24), rgb(161 161 170 / .12)); background-size: 200% 100%; animation: gh-skeleton 1.45s ease-in-out infinite; }
+.gh-skeleton-short { width: 26%; }
+.gh-skeleton-line { width: 60%; }
+.gh-skeleton-wide { width: 88%; }
+.gh-profile-slot { grid-column: span 4; min-height: 260px; }
+@media (max-width: 900px) { .gh-profile-card, .gh-profile-slot { grid-column: span 5; } .gh-heatmap-slot { grid-column: span 7; } .gh-repos-slot { grid-column: span 7; } .gh-language-slot, .gh-building-card { grid-column: span 5; } }
+@media (max-width: 680px) { .gh-section-heading { align-items: start; flex-direction: column; gap: 16px; } .gh-sync-control { width: 100%; justify-content: space-between; } .gh-sync-copy { text-align: left; } .gh-bento-grid { grid-template-columns: 1fr; gap: 11px; } .gh-profile-card, .gh-profile-slot, .gh-heatmap-slot, .gh-stat-slot, .gh-repos-slot, .gh-language-slot, .gh-building-card { grid-column: auto; } .gh-profile-card { padding: 18px; } .gh-contribution-card { min-height: 218px; padding: 18px; } .gh-data-footnote { text-align: left; line-height: 1.5; } }
+@media (prefers-reduced-motion: reduce) { .gh-card, .gh-refresh-button, .gh-skeleton { transition: none !important; animation: none !important; } }
+@keyframes gh-spin { to { transform: rotate(360deg); } }
+@keyframes gh-skeleton { to { background-position: -200% 0; } }

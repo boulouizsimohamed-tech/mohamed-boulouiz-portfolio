@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { Suspense, useRef, useState } from 'react';
 import Navbar from './components/Navbar';
 import ScrollProgressBar from './components/ScrollProgressBar';
 import Hero from './components/Hero';
@@ -10,6 +10,8 @@ import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ResumeModal from './components/ResumeModal';
 import CommandPalette from './components/CommandPalette';
+
+const GitHubDashboard = React.lazy(() => import('./components/GitHubDashboard'));
 
 function scrollToPortfolioTarget(id) {
   const target = document.getElementById(id);
@@ -53,6 +55,11 @@ export default function App() {
 
         {/* BO Music interactive web demo */}
         <InteractiveAppShowcase appRequest={showcaseRequest} />
+
+        {/* Live public GitHub dashboard */}
+        <Suspense fallback={null}>
+          <GitHubDashboard />
+        </Suspense>
 
         {/* Contact Section */}
         <Contact />
