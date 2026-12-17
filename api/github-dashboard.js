@@ -1,7 +1,8 @@
 const USERNAME = 'boulouizsimohamed-tech';
 const API_BASE = 'https://api.github.com';
-const CACHE_KEY = '__mohamedBoulouizGitHubDashboardCache__';
+const CACHE_KEY = '__mohamedBoulouizGitHubDashboardCacheV2__';
 const CACHE_TTL_MS = 30 * 60 * 1000;
+const UNAVAILABLE_CALENDAR_CACHE_TTL_MS = 60 * 1000;
 const LANGUAGE_REPOSITORY_LIMIT = 50;
 const REPOSITORY_PAGE_LIMIT = 10;
 
@@ -180,13 +181,15 @@ async function fetchLanguageTotals(repositories, token, onResponse) {
 
 async function fetchPublicContributionCalendar(token, onResponse) {
   if (!token) {
-    return { calendar: null, unavailableReason: 'Set a server-side public-only GitHub token to load the contribution calendar.' };
+    console.warn('[github-dashboard] contribution calendar skipped: GITHUB_TOKEN is not configured.');
+    return { calendar: null, unavailableReason: 'The public contribution calendar is not configured on the server.' };
   }
 
   try {
     const { headers: userHeaders } = await fetchGitHub(`${API_BASE}/user`, token, onResponse);
     const scopes = (userHeaders.get('x-oauth-scopes') || '').toLowerCase().split(',').map((scope) => scope.trim());
     if (scopes.includes('read:user') || scopes.includes('user')) {
+      console.warn('[github-dashboard] contribution calendar skipped: classic token includes a scope that can expose restricted contribution counts.');
       return { calendar: null, unavailableReason: 'The configured token can read private contribution counts, so the calendar is hidden to keep this view public-only.' };
     }
 
@@ -203,7 +206,6 @@ async function fetchPublicContributionCalendar(token, onResponse) {
         query: `query PublicContributionCalendar($login: String!, $from: DateTime!, $to: DateTime!) {
           user(login: $login) {
             contributionsCollection(from: $from, to: $to) {
-              restrictedContributionsCount
               contributionCalendar {
                 totalContributions
                 months { name year firstDay totalWeeks }
@@ -217,12 +219,34 @@ async function fetchPublicContributionCalendar(token, onResponse) {
       signal: AbortSignal.timeout(12_000),
     });
     onResponse?.(response);
-    if (!response.ok) throw new GitHubApiError(`GitHub GraphQL returned ${response.status}.`, response.status);
-    const result = await response.json();
+    let result = null;
+    try { result = await response.json(); } catch { /* Report the sanitized HTTP status below. */ }
+    if (!response.ok || result?.errors?.length) {
+      const errors = result?.errors || [];
+      const codes = [...new Set(errors
+        .map((error) => error.extensions?.code || error.type)
+        .filter((code) => typeof code === 'string' && /^[A-Z0-9_]{1,48}$/.test(code)))].slice(0, 3);
+      console.warn('[github-dashboard] contribution calendar GraphQL request failed.', {
+        httpStatus: response.status,
+        errorCount: errors.length,
+        errorCodes: codes,
+        requestId: response.headers.get('x-github-request-id') || undefined,
+      });
+      const code = codes[0] || null;
+      const status = response.status !== 200
+        ? response.status
+        : code === 'UNAUTHORIZED' ? 401 : code === 'FORBIDDEN' ? 403 : null;
+      const error = new GitHubApiError(`GitHub GraphQL request failed${code ? ` (${code})` : ''}.`, status);
+      error.graphqlCode = code;
+      throw error;
+    }
     const collection = result.data?.user?.contributionsCollection;
-    if (result.errors?.length || !collection) throw new Error('GitHub contribution calendar is unavailable.');
-    if (collection.restrictedContributionsCount > 0) {
-      return { calendar: null, unavailableReason: 'The calendar includes restricted contributions and is hidden in this public dashboard.' };
+    if (!collection?.contributionCalendar) {
+      console.warn('[github-dashboard] contribution calendar GraphQL response did not include the requested public collection.', {
+        httpStatus: response.status,
+        requestId: response.headers.get('x-github-request-id') || undefined,
+      });
+      throw new Error('GitHub did not return a public contribution collection.');
     }
 
     const calendar = collection.contributionCalendar;
@@ -245,11 +269,24 @@ async function fetchPublicContributionCalendar(token, onResponse) {
       unavailableReason: null,
     };
   } catch (error) {
+    const status = error instanceof GitHubApiError ? error.status : null;
+    const reason = status === 401 || status === 403
+      ? `GitHub denied the public contribution query (${error.graphqlCode || `HTTP ${status}`}). Check that GITHUB_TOKEN is active and has access to public data.`
+      : status === 429
+        ? 'GitHub rate limits prevented loading the public contribution calendar.'
+        : 'GitHub could not return the public contribution calendar. Check the Vercel function logs for a sanitized diagnostic.';
+    if (status === 401 || status === 403) {
+      console.warn('[github-dashboard] contribution calendar authentication or permission failure.', { httpStatus: status, graphqlCode: error.graphqlCode || undefined });
+    } else if (status === 429) {
+      console.warn('[github-dashboard] contribution calendar rate limited.', { httpStatus: status });
+    } else if (!(error instanceof GitHubApiError)) {
+      console.warn('[github-dashboard] contribution calendar request failed before a usable public calendar was returned.', {
+        errorType: error?.name || 'Error',
+      });
+    }
     return {
       calendar: null,
-      unavailableReason: error instanceof GitHubApiError && error.status === 429
-        ? 'GitHub rate limits prevented loading the public contribution calendar.'
-        : 'A public-only contribution calendar is unavailable from GitHub right now.',
+      unavailableReason: reason,
     };
   }
 }
@@ -294,7 +331,7 @@ function buildSanitizedData(profile, repositories, repoComplete, events, languag
 }
 
 async function fetchDashboardData() {
-  const token = process.env.GITHUB_PUBLIC_TOKEN || '';
+  const token = process.env.GITHUB_TOKEN || process.env.GITHUB_PUBLIC_TOKEN || '';
   const warnings = [];
   let rateLimitRemaining = null;
   const observeResponse = (response) => {
@@ -325,6 +362,11 @@ async function fetchDashboardData() {
   return buildSanitizedData(profile, repositories, repoComplete, events, languageData, contributionData, rateLimitRemaining, warnings);
 }
 
+function cacheHeaderFor(ttlMs) {
+  const maxAge = Math.max(1, Math.floor(ttlMs / 1000));
+  return `public, max-age=0, s-maxage=${maxAge}, stale-while-revalidate=${Math.min(maxAge, 3600)}`;
+}
+
 function sendJson(response, status, body, cacheHeader, dataCache) {
   response.status(status);
   response.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -343,18 +385,16 @@ export default async function handler(request, response) {
 
   const forceRefresh = new URL(request.url, 'https://portfolio.invalid').searchParams.get('refresh') === '1';
   const cached = globalThis[CACHE_KEY];
-  const cacheHeader = forceRefresh
-    ? 'no-store'
-    : `public, max-age=0, s-maxage=${Math.floor(CACHE_TTL_MS / 1000)}, stale-while-revalidate=3600`;
 
-  if (!forceRefresh && cached && Date.now() - cached.cachedAt < CACHE_TTL_MS) {
-    return sendJson(response, 200, { ...cached.data, cacheState: 'cached' }, cacheHeader, 'HIT');
+  if (!forceRefresh && cached && Date.now() - cached.cachedAt < cached.cacheTtlMs) {
+    return sendJson(response, 200, { ...cached.data, cacheState: 'cached' }, cacheHeaderFor(cached.cacheTtlMs), 'HIT');
   }
 
   try {
     const data = await fetchDashboardData();
-    globalThis[CACHE_KEY] = { data, cachedAt: Date.now() };
-    return sendJson(response, 200, { ...data, cacheState: forceRefresh ? 'refreshed' : 'fresh' }, cacheHeader, forceRefresh ? 'REFRESH' : 'MISS');
+    const cacheTtlMs = data.contributionCalendar ? CACHE_TTL_MS : UNAVAILABLE_CALENDAR_CACHE_TTL_MS;
+    globalThis[CACHE_KEY] = { data, cachedAt: Date.now(), cacheTtlMs };
+    return sendJson(response, 200, { ...data, cacheState: forceRefresh ? 'refreshed' : 'fresh' }, forceRefresh ? 'no-store' : cacheHeaderFor(cacheTtlMs), forceRefresh ? 'REFRESH' : 'MISS');
   } catch (error) {
     const stale = globalThis[CACHE_KEY];
     if (stale) {
@@ -364,7 +404,8 @@ export default async function handler(request, response) {
         stale: true,
         warning: 'GitHub could not be reached. Showing the last successful public data sync.',
       };
-      return sendJson(response, 200, staleData, forceRefresh ? 'no-store' : cacheHeader, 'STALE');
+      const staleTtlMs = stale.cacheTtlMs || CACHE_TTL_MS;
+      return sendJson(response, 200, staleData, forceRefresh ? 'no-store' : cacheHeaderFor(staleTtlMs), 'STALE');
     }
 
     const status = error.status === 429 ? 429 : 502;

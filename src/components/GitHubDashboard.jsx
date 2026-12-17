@@ -6,7 +6,7 @@ import TechnologyIcon from './TechnologyIcon';
 import ScrollReveal from './ScrollReveal';
 import './github-dashboard.css';
 
-const SNAPSHOT_KEY = 'github-dashboard-public-snapshot-v1';
+const SNAPSHOT_KEY = 'github-dashboard-public-snapshot-v2';
 const REFRESH_COOLDOWN_MS = 60_000;
 const REFRESH_COOLDOWN_KEY = 'github-dashboard-refresh-until-v1';
 let initialDashboardRequest = null;
@@ -42,7 +42,7 @@ function readRefreshDeadline() {
 
 function requestDashboard(forceRefresh = false) {
   if (!forceRefresh && initialDashboardRequest) return initialDashboardRequest;
-  const request = fetch(`/api/github-dashboard${forceRefresh ? '?refresh=1' : ''}`, { cache: forceRefresh ? 'no-store' : 'default' })
+  const request = fetch(`/api/github-dashboard?v=2${forceRefresh ? '&refresh=1' : ''}`, { cache: forceRefresh ? 'no-store' : 'default' })
     .then(async (response) => {
       const data = await response.json();
       if (!response.ok) {
