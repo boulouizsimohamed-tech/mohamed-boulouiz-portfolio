@@ -110,7 +110,11 @@ async function fetchGitHub(url, token, onResponse) {
   onResponse?.(response);
   if (!response.ok) {
     const remaining = response.headers.get('x-ratelimit-remaining');
-    const retryAfter = response.headers.get('retry-after') || response.headers.get('x-ratelimit-reset');
+    const retryHeader = response.headers.get('retry-after');
+    const resetAt = Number(response.headers.get('x-ratelimit-reset'));
+    const retryAfter = retryHeader
+      ? (Number(retryHeader) || Math.max(1, Math.ceil((Date.parse(retryHeader) - Date.now()) / 1000)))
+      : Number.isFinite(resetAt) && resetAt > 0 ? Math.max(1, resetAt - Math.floor(Date.now() / 1000)) : null;
     const rateLimited = response.status === 403 && remaining === '0';
     throw new GitHubApiError(
       rateLimited ? 'GitHub API rate limit reached.' : `GitHub API returned ${response.status}.`,
@@ -364,9 +368,9 @@ export default async function handler(request, response) {
     }
 
     const status = error.status === 429 ? 429 : 502;
-    if (error.retryAfter) response.setHeader('Retry-After', error.retryAfter);
+    if (error.retryAfter) response.setHeader('Retry-After', String(error.retryAfter));
     return sendJson(response, status, {
-      error: status === 429 ? 'GitHub rate limit reached. Try again after the indicated cooldown.' : 'GitHub public data is temporarily unavailable.',
+      error: status === 429 ? `GitHub rate limit reached.${error.retryAfter ? ` Retry in about ${error.retryAfter} seconds.` : ' Try again after the cooldown.'}` : 'GitHub public data is temporarily unavailable.',
       retryAfter: error.retryAfter || null,
     }, 'no-store', 'ERROR');
   }

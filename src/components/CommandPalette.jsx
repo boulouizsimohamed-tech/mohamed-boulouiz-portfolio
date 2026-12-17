@@ -22,8 +22,11 @@ function createCommandIndex({ onOpenResume, onProjectDetails, onOpenShowcase, on
     { id: 'nav-matrix', title: 'Technical Matrix', category: 'Navigation', description: 'Browse the complete technical skills breakdown.', keywords: 'skills frameworks tooling matrix', icon: Code, run: () => scrollToSection('technical-matrix') },
     { id: 'nav-projects', title: 'Featured Projects', category: 'Navigation', description: 'Explore project details, architectures, and demos.', keywords: 'work portfolio projects', icon: FolderGit2, suggested: true, run: () => scrollToSection('projects') },
     { id: 'nav-apps', title: 'Interactive App Showcase', category: 'Navigation', description: 'Open the BO Music and BO Downloader demos.', keywords: 'demo phone music downloader', icon: Smartphone, suggested: true, run: () => scrollToSection('bo-music-experience') },
+    { id: 'nav-github-dashboard', title: 'GitHub Dashboard', category: 'Navigation', description: 'Explore public GitHub activity, repositories, and language data.', keywords: 'github developer command center open source stars contributions', icon: GithubIcon, suggested: true, run: () => scrollToSection('github-dashboard') },
     { id: 'nav-contact', title: 'Contact', category: 'Navigation', description: 'Go to contact information and the message form.', keywords: 'email whatsapp message', icon: Mail, suggested: true, run: () => scrollToSection('contact') },
   ];
+
+  commands.push({ id: 'github-explore-repositories', title: 'Explore public repositories', category: 'GitHub Dashboard', description: 'Browse, sort, and filter public GitHub repositories.', keywords: 'github repos code languages stars forks', icon: FolderGit2, suggested: true, run: () => scrollToSection('github-repositories') });
 
   for (const project of projectsData) {
     const projectSearch = [project.title, project.subtitle, project.tagline, project.summary, project.tags.join(' '), project.architecture?.overview, ...(project.architecture?.layers || []), ...(project.features || []).flatMap((feature) => [feature.title, feature.desc])].filter(Boolean).join(' ');
@@ -170,7 +173,7 @@ export default function CommandPalette({ onOpenResume, onProjectDetails, onOpenS
     .map((item) => item.command), [commands, query]);
 
   const groups = useMemo(() => {
-    const order = ['Navigation', 'Projects', 'Technologies', 'Technical Matrix', 'Quick Actions'];
+    const order = ['Navigation', 'Projects', 'Technologies', 'Technical Matrix', 'GitHub Dashboard', 'Quick Actions'];
     return order.map((category) => ({ category, items: results.map((command, index) => ({ command, index })).filter(({ command }) => command.category === category) })).filter((group) => group.items.length);
   }, [results]);
 

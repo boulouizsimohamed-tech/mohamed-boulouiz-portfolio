@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, CalendarDays, Code2, ExternalLink, GitFork, RefreshCw, Star } from 'lucide-react';
+import { Activity, ArrowUpRight, CalendarDays, CircleDot, Code2, ExternalLink, FolderPlus, GitCommit, GitFork, GitPullRequest, PackageCheck, RefreshCw, Star } from 'lucide-react';
 import { githubDashboardConfig } from '../data/githubDashboard';
 import { GithubIcon } from './Icons';
 import TechnologyIcon from './TechnologyIcon';
@@ -9,6 +9,7 @@ import './github-dashboard.css';
 const SNAPSHOT_KEY = 'github-dashboard-public-snapshot-v1';
 const REFRESH_COOLDOWN_MS = 60_000;
 const REFRESH_COOLDOWN_KEY = 'github-dashboard-refresh-until-v1';
+let initialDashboardRequest = null;
 const LANGUAGE_COLORS = {
   JavaScript: '#f1e05a', TypeScript: '#3178c6', CSS: '#663399', HTML: '#e34c26', Dart: '#00b4ab',
   Python: '#3572a5', PHP: '#4f5d95', Kotlin: '#a97bff', Java: '#b07219', Swift: '#f05138',
@@ -37,6 +38,30 @@ function readRefreshDeadline() {
   } catch {
     return 0;
   }
+}
+
+function requestDashboard(forceRefresh = false) {
+  if (!forceRefresh && initialDashboardRequest) return initialDashboardRequest;
+  const request = fetch(`/api/github-dashboard${forceRefresh ? '?refresh=1' : ''}`, { cache: forceRefresh ? 'no-store' : 'default' })
+    .then(async (response) => {
+      const data = await response.json();
+      if (!response.ok) {
+        const error = new Error(data.error || 'GitHub data is temporarily unavailable.');
+        error.retryAfter = Number(data.retryAfter) || 0;
+        throw error;
+      }
+      return { data, response };
+    });
+
+  if (!forceRefresh) {
+    initialDashboardRequest = request;
+    request.then(() => {
+      if (initialDashboardRequest === request) initialDashboardRequest = null;
+    }, () => {
+      if (initialDashboardRequest === request) initialDashboardRequest = null;
+    });
+  }
+  return request;
 }
 
 function formatTimestamp(value) {
@@ -211,7 +236,7 @@ function RepositoryExplorer({ repositories, repositoriesComplete }) {
 
   useEffect(() => setVisibleCount(6), [sortBy, languageFilter]);
 
-  return <article className="gh-card gh-repository-card gh-repos-slot">
+  return <article id="github-repositories" className="gh-card gh-repository-card gh-repos-slot">
     <div className="gh-card-heading gh-repository-heading"><div><span className="gh-eyebrow"><GithubIcon aria-hidden="true" /> Public repository explorer</span><h3>Open-source projects</h3></div>
       <div className="gh-repo-controls"><label><span className="sr-only">Sort repositories</span><select value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="updated">Recently updated</option><option value="stars">Most starred</option></select></label>
         <label><span className="sr-only">Filter by programming language</span><select value={languageFilter} onChange={(event) => setLanguageFilter(event.target.value)}><option value="all">All languages</option>{languages.map((language) => <option key={language} value={language}>{language}</option>)}</select></label>
@@ -219,13 +244,58 @@ function RepositoryExplorer({ repositories, repositoriesComplete }) {
     </div>
     <div className="gh-repository-list">{visibleRepositories.map((repository) => <div className="gh-repository-row" key={repository.id}>
       <div className="gh-repository-main"><a href={repository.url} target="_blank" rel="noopener noreferrer">{repository.name}<ExternalLink aria-hidden="true" /></a><p>{repository.description || 'Public repository'}</p>
-        <div className="gh-repository-meta">{repository.language && <span><i style={{ '--gh-language-color': LANGUAGE_COLORS[repository.language] || '#a1a1aa' }} />{repository.language}</span>}<span><Star aria-hidden="true" />{repository.stars}</span><span><GitFork aria-hidden="true" />{repository.forks}</span><span>Updated {formatRelative(repository.updatedAt)}</span></div>
+        <div className="gh-repository-meta">{repository.language && <span><i style={{ '--gh-language-color': LANGUAGE_COLORS[repository.language] || '#a1a1aa' }} />{repository.language}</span>}<span><Star aria-hidden="true" />{repository.stars}</span><span><GitFork aria-hidden="true" />{repository.forks}</span><time dateTime={repository.updatedAt} title={formatTimestamp(repository.updatedAt)}>Updated {formatRelative(repository.updatedAt)}</time></div>
       </div>
     </div>)}
       {!visibleRepositories.length && <div className="gh-empty-inline">No public repositories match this language.</div>}
     </div>
     {!repositoriesComplete && <p className="gh-chart-caption">The repository list reached the API pagination limit; totals are marked unavailable when the full public list is not included.</p>}
     {visibleCount < filteredRepositories.length && <button type="button" className="gh-show-more" onClick={() => setVisibleCount((count) => count + 6)}>Show more repositories <ArrowUpRight aria-hidden="true" /></button>}
+  </article>;
+}
+
+const EVENT_ICONS = {
+  PushEvent: GitCommit,
+  ReleaseEvent: PackageCheck,
+  PullRequestEvent: GitPullRequest,
+  IssuesEvent: CircleDot,
+  CreateEvent: FolderPlus,
+};
+
+function ActivityTimeline({ events, warnings = [] }) {
+  const [cardRef, visible] = useRevealOnView();
+  const [visibleCount, setVisibleCount] = useState(6);
+  useEffect(() => setVisibleCount(6), [events]);
+  const shownEvents = events.slice(0, visibleCount);
+  const activityWarning = warnings.find((warning) => warning.toLowerCase().includes('activity'));
+
+  return <article ref={cardRef} className={`gh-card gh-activity-card gh-activity-slot gh-reveal-on-view${visible ? ' is-visible' : ''}`}>
+    <div className="gh-card-heading"><div><span className="gh-eyebrow"><Activity aria-hidden="true" /> Recent public activity</span><h3>Development timeline</h3></div><span className="gh-calendar-window">Public events</span></div>
+    {shownEvents.length ? <ol className="gh-activity-list">{shownEvents.map((event, index) => {
+      const Icon = EVENT_ICONS[event.type] || Activity;
+      return <li className="gh-activity-item" key={event.id} style={{ '--gh-activity-index': index }}>
+        <span className="gh-activity-marker"><Icon aria-hidden="true" /></span>
+        <div className="gh-activity-copy"><p><strong>{event.label}</strong> <a href={event.repositoryUrl} target="_blank" rel="noopener noreferrer">{event.repository}</a></p>
+          {event.detail && <span className="gh-activity-detail">{event.detail}</span>}
+          <div className="gh-activity-meta"><time dateTime={event.createdAt} title={formatTimestamp(event.createdAt)}>{formatRelative(event.createdAt)}</time><a href={event.url} target="_blank" rel="noopener noreferrer">Open activity <ArrowUpRight aria-hidden="true" /></a></div>
+        </div>
+      </li>;
+    })}</ol> : <div className="gh-empty-inline">{activityWarning || 'No recent public activity is available from GitHub.'}</div>}
+    {visibleCount < events.length && <button type="button" className="gh-show-more" onClick={() => setVisibleCount((count) => count + 6)}>Show older activity <ArrowUpRight aria-hidden="true" /></button>}
+  </article>;
+}
+
+function CurrentlyBuildingCard() {
+  const project = githubDashboardConfig.currentlyBuilding;
+  const ProjectIcon = project ? Code2 : FolderPlus;
+  return <article className="gh-card gh-building-card gh-building-slot">
+    <span className="gh-eyebrow">Currently building</span>
+    <div className="gh-building-project">
+      {project?.logoUrl ? <img className="gh-building-logo" src={project.logoUrl} alt={`${project.name} logo`} loading="lazy" decoding="async" /> : <span className="gh-building-icon"><ProjectIcon aria-hidden="true" /></span>}
+      <div><strong>{project?.name || 'Not configured'}</strong><p>{project?.description || 'A current project has not been explicitly configured yet.'}</p></div>
+    </div>
+    {project?.technologies?.length > 0 && <div className="gh-building-tech">{project.technologies.map((technology) => <span className="gh-tech-chip" key={technology}><TechnologyIcon name={technology} size={14} />{technology}</span>)}</div>}
+    {project?.url && <a className="gh-inline-link gh-building-link" href={project.url} target="_blank" rel="noopener noreferrer">Explore the project <ArrowUpRight aria-hidden="true" /></a>}
   </article>;
 }
 
@@ -263,15 +333,21 @@ export default function GitHubDashboard() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [refreshUntil, setRefreshUntil] = useState(readRefreshDeadline);
-  const [cooldownSeconds, setCooldownSeconds] = useState(0);
+  const [cooldownSeconds, setCooldownSeconds] = useState(() => Math.max(0, Math.ceil((refreshUntil - Date.now()) / 1000)));
+
+  const applyRateLimitCooldown = (retryAfter) => {
+    if (!retryAfter) return;
+    const deadline = Math.max(refreshUntil, Date.now() + retryAfter * 1000);
+    setRefreshUntil(deadline);
+    setCooldownSeconds(Math.ceil((deadline - Date.now()) / 1000));
+    try { localStorage.setItem(REFRESH_COOLDOWN_KEY, String(deadline)); } catch { /* Storage is optional. */ }
+  };
 
   useEffect(() => {
     let active = true;
     const load = async () => {
       try {
-        const response = await fetch('/api/github-dashboard');
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'GitHub data is temporarily unavailable.');
+        const { data, response } = await requestDashboard();
         if (!active) return;
         const edgeCache = (response.headers.get('x-vercel-cache') || '').toLowerCase();
         const responseCache = response.headers.get('x-github-dashboard-cache');
@@ -282,7 +358,10 @@ export default function GitHubDashboard() {
         setError('');
         try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(receivedData)); } catch { /* Storage is optional. */ }
       } catch (loadError) {
-        if (active) setError(loadError.message || 'GitHub data is temporarily unavailable.');
+        if (active) {
+          setError(loadError.message || 'GitHub data is temporarily unavailable.');
+          applyRateLimitCooldown(loadError.retryAfter);
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -306,21 +385,20 @@ export default function GitHubDashboard() {
     try { localStorage.setItem(REFRESH_COOLDOWN_KEY, String(deadline)); } catch { /* Storage is optional. */ }
     setRefreshing(true);
     try {
-      const response = await fetch('/api/github-dashboard?refresh=1', { cache: 'no-store' });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'GitHub refresh failed.');
+      const { data } = await requestDashboard(true);
       const receivedData = { ...data, cacheState: data.stale ? 'stale' : 'refreshed' };
       setSnapshot(receivedData);
       setError('');
       try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(receivedData)); } catch { /* Storage is optional. */ }
     } catch (refreshError) {
       setError(refreshError.message || 'GitHub refresh failed.');
+      applyRateLimitCooldown(refreshError.retryAfter);
     } finally {
       setRefreshing(false);
     }
   };
 
-  const isCached = snapshot?.cacheState === 'cached' || snapshot?.cacheState === 'stale' || snapshot?.stale;
+  const isCached = snapshot?.cacheState === 'cached' || snapshot?.cacheState === 'client-cached' || snapshot?.cacheState === 'stale' || snapshot?.stale;
 
   return <section id="github-dashboard" className="github-dashboard-section border-t border-zinc-200 bg-zinc-50 py-24 transition-colors dark:border-zinc-800 dark:bg-[#070709]">
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -328,7 +406,7 @@ export default function GitHubDashboard() {
         <div className="gh-section-heading">
           <div><span className="gh-section-kicker">04 // DEVELOPER COMMAND CENTER</span><h2>Behind the Code.</h2><p>Explore my development activity, technologies, and open-source projects.</p></div>
           <div className="gh-sync-control">
-            <div className="gh-sync-copy" aria-live="polite"><span>{refreshing ? 'Syncing public data…' : isCached ? 'Cached public data' : snapshot ? 'Last successful sync' : loading ? 'Connecting to GitHub…' : 'Sync unavailable'}</span><time dateTime={snapshot?.fetchedAt || undefined}>{formatTimestamp(snapshot?.fetchedAt)}</time></div>
+            <div className="gh-sync-copy" aria-live="polite"><span>{refreshing ? 'Syncing public data…' : isCached ? 'Cached public data' : snapshot?.cacheState === 'refreshed' ? 'Just refreshed' : snapshot ? 'Fresh public data' : loading ? 'Connecting to GitHub…' : 'Sync unavailable'}</span><time dateTime={snapshot?.fetchedAt || undefined}>{formatTimestamp(snapshot?.fetchedAt)}</time></div>
             <button type="button" className="gh-refresh-button" onClick={refreshDashboard} disabled={refreshing || cooldownSeconds > 0} aria-label={cooldownSeconds ? `Refresh available in ${cooldownSeconds} seconds` : 'Refresh GitHub data'} title={cooldownSeconds ? `Available in ${cooldownSeconds}s` : 'Refresh public GitHub data'}><RefreshCw aria-hidden="true" className={refreshing ? 'gh-spin' : ''} />{cooldownSeconds ? `${cooldownSeconds}s` : 'Refresh'}</button>
           </div>
         </div>
@@ -339,14 +417,15 @@ export default function GitHubDashboard() {
 
       <div className="gh-bento-grid">
         {loading && !snapshot ? <>
-          <SkeletonCard className="gh-profile-slot" /><SkeletonCard className="gh-heatmap-slot" /><SkeletonCard className="gh-stat-slot" /><SkeletonCard className="gh-repos-slot" /><SkeletonCard className="gh-language-slot" />
+          <SkeletonCard className="gh-profile-slot" /><SkeletonCard className="gh-heatmap-slot" /><SkeletonCard className="gh-stat-slot" /><SkeletonCard className="gh-repos-slot" /><SkeletonCard className="gh-language-slot" /><SkeletonCard className="gh-activity-slot" /><SkeletonCard className="gh-building-slot" />
         </> : <>
           <ProfileCard profile={snapshot?.profile} />
           <ContributionHeatmap calendar={snapshot?.contributionCalendar} unavailableReason={snapshot?.contributionUnavailableReason} />
           <StatisticsGrid statistics={snapshot?.statistics} />
           <RepositoryExplorer repositories={snapshot?.repositories || []} repositoriesComplete={snapshot?.repositoriesComplete !== false} />
           <LanguageDistribution languages={snapshot?.languages || []} coverage={snapshot?.languageCoverage || { includedRepositories: 0, totalRepositories: 0, partial: false }} />
-          <article className="gh-card gh-building-card"><span className="gh-eyebrow">Currently building</span><strong>{githubDashboardConfig.currentlyBuilding?.name || 'Not configured'}</strong><p>{githubDashboardConfig.currentlyBuilding?.description || 'A current project has not been explicitly configured yet.'}</p></article>
+          <ActivityTimeline events={snapshot?.events || []} warnings={snapshot?.warnings || []} />
+          <CurrentlyBuildingCard />
         </>}
       </div>
       <p className="gh-data-footnote">Public GitHub data only · Cached for about 30 minutes · No private repository information is requested.</p>
