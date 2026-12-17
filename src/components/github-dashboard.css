@@ -57,15 +57,15 @@
 .gh-card-heading .gh-eyebrow svg { width: 13px; height: 13px; color: #22c55e; }
 .gh-calendar-window { color: #a1a1aa; font: 9px 'JetBrains Mono', monospace; }
 .gh-calendar-scroll { overflow-x: auto; margin-top: 16px; padding: 0 1px 4px; scrollbar-width: thin; scrollbar-color: rgb(161 161 170 / .35) transparent; }
-.gh-calendar-inner { min-width: 580px; }
-.gh-calendar-month-track { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: start; gap: 7px; min-height: 14px; margin-bottom: 12px; }
-.gh-month-row { display: grid; grid-template-columns: repeat(var(--gh-week-count), minmax(0, 1fr)); column-gap: 3px; min-height: 14px; overflow: visible; color: #52525b; font: 700 10px/14px 'Plus Jakarta Sans', sans-serif; letter-spacing: .015em; }
+.gh-calendar-inner { --gh-calendar-axis-width: 26px; --gh-calendar-axis-gap: 7px; --gh-calendar-week-gap: 3px; --gh-calendar-week-tracks: repeat(var(--gh-week-count), minmax(0, 1fr)); min-width: 580px; }
+.gh-calendar-month-track { display: grid; grid-template-columns: var(--gh-calendar-axis-width) minmax(0, 1fr); align-items: start; column-gap: var(--gh-calendar-axis-gap); min-height: 14px; margin-bottom: 12px; }
+.gh-month-row { display: grid; grid-template-columns: var(--gh-calendar-week-tracks); grid-template-rows: 14px; grid-auto-rows: 14px; grid-auto-flow: row; column-gap: var(--gh-calendar-week-gap); min-height: 14px; overflow: visible; color: #52525b; font: 700 10px/14px 'Plus Jakarta Sans', sans-serif; letter-spacing: .015em; }
 .dark .gh-month-row { color: #d4d4d8; }
-.gh-month-row span { min-width: 0; overflow: visible; white-space: nowrap; }
-.gh-calendar-main { display: grid; grid-template-columns: 26px 1fr; gap: 7px; }
+.gh-month-row > span { grid-row: 1; min-width: 0; overflow: visible; white-space: nowrap; }
+.gh-calendar-main { display: grid; grid-template-columns: var(--gh-calendar-axis-width) minmax(0, 1fr); column-gap: var(--gh-calendar-axis-gap); }
 .gh-weekday-labels { display: grid; grid-template-rows: repeat(7, 10px); gap: 3px; color: #a1a1aa; font: 8px 'JetBrains Mono', monospace; }
 .gh-weekday-labels span { line-height: 10px; }
-.gh-week-columns { display: grid; grid-template-columns: repeat(var(--gh-week-count), minmax(0, 1fr)); gap: 3px; }
+.gh-week-columns { display: grid; grid-template-columns: var(--gh-calendar-week-tracks); column-gap: var(--gh-calendar-week-gap); }
 .gh-week-column { display: grid; grid-template-rows: repeat(7, 10px); gap: 3px; }
 .gh-calendar-day, .gh-calendar-empty-day { display: block; width: 100%; aspect-ratio: 1; border: 1px solid rgb(0 0 0 / .05); border-radius: 3px; }
 .gh-calendar-day { background: #ebedf0; }
