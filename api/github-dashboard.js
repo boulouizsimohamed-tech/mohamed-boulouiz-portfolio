@@ -1,6 +1,8 @@
+import { dashboardProjects } from '../src/data/githubProjectDashboard.js';
+
 const USERNAME = 'boulouizsimohamed-tech';
 const API_BASE = 'https://api.github.com';
-const CACHE_KEY = '__mohamedBoulouizGitHubDashboardCacheV2__';
+const CACHE_KEY = '__mohamedBoulouizGitHubDashboardCacheV3__';
 const CACHE_TTL_MS = 30 * 60 * 1000;
 const UNAVAILABLE_CALENDAR_CACHE_TTL_MS = 60 * 1000;
 const LANGUAGE_REPOSITORY_LIMIT = 50;
@@ -141,6 +143,28 @@ async function fetchAllRepositories(token, onResponse) {
   }
 
   return { repositories, complete };
+}
+
+async function fetchLatestRelease(repository, token, onResponse) {
+  if (!repository) return null;
+  try {
+    const { data } = await fetchGitHub(`${API_BASE}/repos/${repository}/releases/latest`, token, onResponse);
+    const url = safeUrl(data.html_url);
+    if (!url || !data.tag_name) return null;
+    return {
+      version: data.tag_name,
+      releasedAt: data.published_at || null,
+      url,
+    };
+  } catch (error) {
+    if (error.status !== 404) {
+      console.warn('[github-dashboard] latest public release lookup failed.', {
+        repository,
+        httpStatus: error.status || null,
+      });
+    }
+    return null;
+  }
 }
 
 async function fetchLanguageTotals(repositories, token, onResponse) {
@@ -291,7 +315,7 @@ async function fetchPublicContributionCalendar(token, onResponse) {
   }
 }
 
-function buildSanitizedData(profile, repositories, repoComplete, events, languageData, contributionData, rateLimitRemaining, warnings) {
+function buildSanitizedData(profile, repositories, repoComplete, events, languageData, contributionData, latestReleases, rateLimitRemaining, warnings) {
   const stars = repositories.reduce((sum, repository) => sum + repository.stars, 0);
   const forks = repositories.reduce((sum, repository) => sum + repository.forks, 0);
   const totalPublicRepositories = Number(profile.public_repos) || repositories.length;
@@ -323,6 +347,7 @@ function buildSanitizedData(profile, repositories, repoComplete, events, languag
     },
     contributionCalendar: contributionData.calendar,
     contributionUnavailableReason: contributionData.unavailableReason,
+    latestReleases,
     events,
     fetchedAt: new Date().toISOString(),
     rateLimitRemaining,
@@ -339,12 +364,14 @@ async function fetchDashboardData() {
     if (Number.isFinite(remaining)) rateLimitRemaining = rateLimitRemaining === null ? remaining : Math.min(rateLimitRemaining, remaining);
   };
 
-  const [{ data: profile }, repoResult, eventsResult] = await Promise.all([
+  const releaseProjects = dashboardProjects.filter((project) => project.releaseRepository);
+  const [{ data: profile }, repoResult, eventsResult, releaseEntries] = await Promise.all([
     fetchGitHub(`${API_BASE}/users/${USERNAME}`, token, observeResponse),
     fetchAllRepositories(token, observeResponse),
     fetchGitHub(`${API_BASE}/users/${USERNAME}/events/public?per_page=30`, token, observeResponse)
       .then(({ data }) => ({ data, error: null }))
       .catch((error) => ({ data: [], error })),
+    Promise.all(releaseProjects.map(async (project) => [project.id, await fetchLatestRelease(project.releaseRepository, token, observeResponse)])),
   ]);
 
   const { repositories, complete: repoComplete } = repoResult;
@@ -359,7 +386,7 @@ async function fetchDashboardData() {
   if (eventsResult.error) warnings.push('Recent public activity could not be refreshed.');
   else if (eventsResult.data.length === 0) warnings.push('No recent public activity is available.');
 
-  return buildSanitizedData(profile, repositories, repoComplete, events, languageData, contributionData, rateLimitRemaining, warnings);
+  return buildSanitizedData(profile, repositories, repoComplete, events, languageData, contributionData, Object.fromEntries(releaseEntries), rateLimitRemaining, warnings);
 }
 
 function cacheHeaderFor(ttlMs) {

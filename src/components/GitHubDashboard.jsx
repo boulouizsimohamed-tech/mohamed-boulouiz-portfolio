@@ -4,9 +4,10 @@ import { githubDashboardConfig } from '../data/githubDashboard';
 import { GithubIcon } from './Icons';
 import TechnologyIcon from './TechnologyIcon';
 import ScrollReveal from './ScrollReveal';
+import { dashboardProjects, projectTechnologyCategories, projectTechnologyProjects } from '../data/githubProjectDashboard';
 import './github-dashboard.css';
 
-const SNAPSHOT_KEY = 'github-dashboard-public-snapshot-v2';
+const SNAPSHOT_KEY = 'github-dashboard-public-snapshot-v3';
 const REFRESH_COOLDOWN_MS = 60_000;
 const REFRESH_COOLDOWN_KEY = 'github-dashboard-refresh-until-v1';
 let initialDashboardRequest = null;
@@ -42,7 +43,7 @@ function readRefreshDeadline() {
 
 function requestDashboard(forceRefresh = false) {
   if (!forceRefresh && initialDashboardRequest) return initialDashboardRequest;
-  const request = fetch(`/api/github-dashboard?v=2${forceRefresh ? '&refresh=1' : ''}`, { cache: forceRefresh ? 'no-store' : 'default' })
+  const request = fetch(`/api/github-dashboard?v=3${forceRefresh ? '&refresh=1' : ''}`, { cache: forceRefresh ? 'no-store' : 'default' })
     .then(async (response) => {
       const data = await response.json();
       if (!response.ok) {
@@ -69,6 +70,13 @@ function formatTimestamp(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return 'Not synced yet';
   return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+}
+
+function formatShortDate(value) {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' }).format(date);
 }
 
 function formatRelative(value) {
@@ -221,7 +229,29 @@ function LanguageDistribution({ languages, coverage }) {
         </li>)}</ul></div>
       <p className="gh-chart-caption">Calculated from GitHub language byte counts for {coverage.includedRepositories} of {coverage.totalRepositories} public repositories{coverage.partial ? ' (most recently updated subset)' : ''}.</p>
     </> : <div className="gh-empty-inline">Language byte counts are not available yet.</div>}
+    <ProjectTechnologyStack />
   </article>;
+}
+
+function ProjectTechnologyStack() {
+  const technologyCount = Object.keys(projectTechnologyProjects).length;
+  return <section className="gh-project-stack" aria-labelledby="gh-project-stack-title">
+    <div className="gh-stack-heading"><div><span className="gh-eyebrow">Across featured work</span><h4 id="gh-project-stack-title">Project technology stack</h4></div><strong><span>{technologyCount}</span> unique</strong></div>
+    <p className="gh-stack-caption">Frameworks, tools and languages mapped to the projects that use them.</p>
+    <div className="gh-stack-categories">{projectTechnologyCategories.map((category) => <div className="gh-stack-category" key={category.label}>
+      <h5>{category.label}</h5>
+      <div className="gh-stack-tech-grid">{category.technologies.map((technology, index) => {
+        const relatedProjects = dashboardProjects.filter((project) => projectTechnologyProjects[technology]?.includes(project.id)).map((project) => project.title);
+        const tooltipId = `gh-stack-tooltip-${technology.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+        const relatedLabel = relatedProjects.join(', ');
+        return <span className="gh-stack-tech" key={technology} tabIndex="0" role="img" aria-label={`${technology}. Used in ${relatedLabel}.`} aria-describedby={tooltipId} style={{ '--gh-tech-index': index }}>
+          <TechnologyIcon name={technology} size={18} />
+          <span className="gh-stack-tech-name">{technology}</span>
+          <span className="gh-stack-tooltip" id={tooltipId} role="tooltip"><strong>{technology}</strong><span>Used in {relatedLabel}</span></span>
+        </span>;
+      })}</div>
+    </div>)}</div>
+  </section>;
 }
 
 function RepositoryExplorer({ repositories, repositoriesComplete }) {
@@ -285,17 +315,31 @@ function ActivityTimeline({ events, warnings = [] }) {
   </article>;
 }
 
-function CurrentlyBuildingCard() {
-  const project = githubDashboardConfig.currentlyBuilding;
-  const ProjectIcon = project ? Code2 : FolderPlus;
-  return <article className="gh-card gh-building-card gh-building-slot">
-    <span className="gh-eyebrow">Currently building</span>
-    <div className="gh-building-project">
-      {project?.logoUrl ? <img className="gh-building-logo" src={project.logoUrl} alt={`${project.name} logo`} loading="lazy" decoding="async" /> : <span className="gh-building-icon"><ProjectIcon aria-hidden="true" /></span>}
-      <div><strong>{project?.name || 'Not configured'}</strong><p>{project?.description || 'A current project has not been explicitly configured yet.'}</p></div>
-    </div>
-    {project?.technologies?.length > 0 && <div className="gh-building-tech">{project.technologies.map((technology) => <span className="gh-tech-chip" key={technology}><TechnologyIcon name={technology} size={14} />{technology}</span>)}</div>}
-    {project?.url && <a className="gh-inline-link gh-building-link" href={project.url} target="_blank" rel="noopener noreferrer">Explore the project <ArrowUpRight aria-hidden="true" /></a>}
+function ProjectLogo({ project }) {
+  if (project.logo.type === 'monogram') return <span className="gh-project-logo gh-project-logo-monogram" aria-hidden="true">{project.logo.text}</span>;
+  if (project.logo.style === 'shop') return <span className="gh-project-logo gh-project-logo-shop" style={{ backgroundImage: `url(${project.logo.src})` }} aria-hidden="true" />;
+  return <img className={`gh-project-logo gh-project-logo-image gh-project-logo-${project.logo.style || ''}`} src={project.logo.src} alt="" aria-hidden="true" loading="lazy" decoding="async" />;
+}
+
+function CurrentlyBuildingCard({ latestReleases = {}, repositories = [] }) {
+  const [cardRef, visible] = useRevealOnView();
+  return <article ref={cardRef} className={`gh-card gh-building-slot gh-projects-panel gh-reveal-on-view${visible ? ' is-visible' : ''}`}>
+    <div className="gh-projects-heading"><div><span className="gh-eyebrow">Currently building</span><h3>Work in progress</h3></div><span className="gh-projects-count">04 projects</span></div>
+    <div className="gh-current-project-grid">{dashboardProjects.map((project, index) => {
+      const release = latestReleases[project.id];
+      const repository = project.repository && repositories.find((item) => item.fullName.toLowerCase() === project.repository.toLowerCase());
+      const updatedAt = release?.releasedAt || repository?.updatedAt || null;
+      const displayDate = formatShortDate(updatedAt);
+      return <article className="gh-current-project" key={project.id} style={{ '--gh-project-accent': project.accent, '--gh-project-index': index }}>
+        <div className="gh-current-project-head"><ProjectLogo project={project} /><div className="gh-current-project-title"><h4>{project.title}</h4><span className="gh-project-status" title={project.status}><i aria-hidden="true" />{project.status}</span></div></div>
+        <p className="gh-current-project-description">{project.description}</p>
+        <p className="gh-current-project-focus"><span>Focus</span>{project.focus}</p>
+        <div className="gh-current-project-tech" role="group" aria-label={`${project.title} technologies`}>{project.technologies.map((technology) => <span key={technology} title={technology} aria-label={technology}><TechnologyIcon name={technology} size={17} /></span>)}</div>
+        <div className="gh-current-project-meta">{release ? <a href={release.url} target="_blank" rel="noopener noreferrer" className="gh-project-version" aria-label={`${project.title} latest release ${release.version}`}>{release.version}<ArrowUpRight aria-hidden="true" /></a> : <span className="gh-project-version gh-project-version-muted">{repository ? 'No tagged release' : 'No public release'}</span>}
+          {displayDate ? <time dateTime={updatedAt} title={formatTimestamp(updatedAt)}>{release ? 'Released' : 'Updated'} {displayDate}</time> : <span title="No public repository or release date is available">Date not public</span>}</div>
+        <a className="gh-current-project-link" href={project.url} target={project.url.startsWith('http') ? '_blank' : undefined} rel={project.url.startsWith('http') ? 'noopener noreferrer' : undefined}>{project.linkLabel}<ArrowUpRight aria-hidden="true" /></a>
+      </article>;
+    })}</div>
   </article>;
 }
 
@@ -425,7 +469,7 @@ export default function GitHubDashboard() {
           <RepositoryExplorer repositories={snapshot?.repositories || []} repositoriesComplete={snapshot?.repositoriesComplete !== false} />
           <LanguageDistribution languages={snapshot?.languages || []} coverage={snapshot?.languageCoverage || { includedRepositories: 0, totalRepositories: 0, partial: false }} />
           <ActivityTimeline events={snapshot?.events || []} warnings={snapshot?.warnings || []} />
-          <CurrentlyBuildingCard />
+          <CurrentlyBuildingCard latestReleases={snapshot?.latestReleases} repositories={snapshot?.repositories || []} />
         </>}
       </div>
       <p className="gh-data-footnote">Public GitHub data only · Cached for about 30 minutes · No private repository information is requested.</p>

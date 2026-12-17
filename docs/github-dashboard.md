@@ -1,6 +1,6 @@
 # GitHub Dashboard deployment
 
-The dashboard calls the fixed account `boulouizsimohamed-tech` through the Vercel Node function at `/api/github-dashboard`. The function requests public profile, repository, language, and public activity data from GitHub's official APIs, returns a sanitized response, and caches successful data for about 30 minutes. It never accepts a username from the browser and never requests private repository content.
+The dashboard calls the fixed account `boulouizsimohamed-tech` through the Vercel Node function at `/api/github-dashboard`. The function requests public profile, repository, language, activity, and configured release metadata from GitHub's official APIs, returns a sanitized response, and caches successful data for about 30 minutes. It never accepts a username from the browser and never requests private repository content.
 
 The public REST dashboard works without credentials. To raise the GitHub API rate limit and enable the contribution calendar, add `GITHUB_TOKEN` in the Vercel project's server-side Environment Variables for Production, then redeploy. The function also accepts the older `GITHUB_PUBLIC_TOKEN` name as a fallback. Do not use a `VITE_` variable name. Keep the token out of `.env` commits, client code, and logs.
 
@@ -8,4 +8,4 @@ Use a fine-grained token owned by `boulouizsimohamed-tech`, with access restrict
 
 Vercel automatically deploys files in the root `api/` directory as serverless functions; no frontend token or extra runtime dependency is needed.
 
-The “Currently building” card intentionally shows “Not configured” until the portfolio data explicitly names a project. To configure it, set `currentlyBuilding` in `src/data/githubDashboard.js` to an object with `name`, `description`, `technologies` (an array), and optional `logoUrl` and `url` fields. Keep it `null` when no current project has been confirmed; the dashboard does not infer activity from release timestamps.
+The “Currently building” cards and project technology mappings are configured in `src/data/githubProjectDashboard.js`. Edit each project's focus, status, technologies, accent, and link there. The dashboard calculates the unique technology count from its explicit project mapping. It retrieves current BO Music and BO Downloader release tags from their public release repositories; public repository update dates are shown when available, and no date or release is fabricated when public metadata does not exist.
