@@ -191,8 +191,6 @@
 .gh-skeleton-line { width: 60%; }
 .gh-skeleton-wide { width: 88%; }
 .gh-profile-slot { grid-column: span 4; min-height: 260px; }
-@media (max-width: 900px) { .gh-profile-card, .gh-profile-slot { grid-column: span 5; } .gh-heatmap-slot { grid-column: span 7; } .gh-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .gh-repos-slot, .gh-activity-slot { grid-column: span 7; } .gh-language-slot, .gh-building-slot { grid-column: span 5; } }
-@media (max-width: 680px) { .gh-section-heading { align-items: start; flex-direction: column; gap: 16px; } .gh-sync-control { width: 100%; justify-content: space-between; } .gh-sync-copy { text-align: left; } .gh-bento-grid { grid-template-columns: 1fr; gap: 11px; } .gh-profile-card, .gh-profile-slot, .gh-heatmap-slot, .gh-stat-slot, .gh-repos-slot, .gh-language-slot, .gh-building-slot, .gh-activity-slot { grid-column: auto; } .gh-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .gh-stat-card { min-height: 118px; padding: 13px; } .gh-profile-card, .gh-repos-slot, .gh-language-slot, .gh-building-card, .gh-activity-slot { padding: 18px; } .gh-contribution-card { min-height: 218px; padding: 18px; } .gh-repo-controls { width: 100%; } .gh-repo-controls label, .gh-repo-controls select { width: 100%; max-width: none; } .gh-language-layout { gap: 14px; } .gh-donut { width: 100px; height: 100px; } .gh-donut > div { width: 66px; height: 66px; } .gh-data-footnote { text-align: left; line-height: 1.5; } }
 @media (prefers-reduced-motion: reduce) { .gh-card, .gh-refresh-button, .gh-skeleton, .gh-reveal-on-view, .gh-activity-item, .gh-spin, .gh-language-card.is-visible .gh-donut { transition: none !important; animation: none !important; } .gh-reveal-on-view { opacity: 1; transform: none; } .gh-card:hover, .gh-card.gh-reveal-on-view.is-visible:hover { transform: none; } }
 @keyframes gh-spin { to { transform: rotate(360deg); } }
 @keyframes gh-skeleton { to { background-position: -200% 0; } }
@@ -281,8 +279,52 @@
 @keyframes gh-stack-in { from { opacity: 0; transform: translateY(5px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes gh-project-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes gh-status-pulse { 0% { transform: scale(.65); opacity: .7; } 100% { transform: scale(1.9); opacity: 0; } }
-@media (min-width: 901px) { .gh-repos-slot { grid-column: span 5; } .gh-language-slot { grid-column: span 7; } .gh-stack-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gh-stack-category:last-child { grid-column: 1 / -1; } }
-@media (max-width: 900px) { .gh-stack-tech-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 680px) { .gh-building-slot.gh-projects-panel { padding: 18px; } .gh-current-project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gh-stack-tech-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 430px) { .gh-current-project-grid { grid-template-columns: 1fr; } .gh-stack-tech-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .gh-repos-slot { grid-column: span 5; } .gh-language-slot { grid-column: span 7; } .gh-stack-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gh-stack-category:last-child { grid-column: 1 / -1; } }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .gh-bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .gh-bento-grid > * { grid-column: span 1; }
+  .gh-bento-grid > .gh-stat-grid { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gh-bento-grid > .gh-building-slot.gh-projects-panel { grid-column: span 1; }
+  .gh-current-project-grid { grid-template-columns: 1fr; }
+  .gh-stack-tech-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gh-repository-heading { align-items: stretch; flex-direction: column; }
+  .gh-repo-controls { width: 100%; }
+  .gh-repo-controls label { flex: 1; min-width: 0; }
+  .gh-repo-controls select { width: 100%; max-width: none; }
+}
+@media (max-width: 767px) {
+  .github-dashboard-section { min-width: 0; overflow-x: clip; }
+  .gh-section-heading { align-items: stretch; flex-direction: column; gap: 16px; }
+  .gh-sync-control { width: 100%; justify-content: space-between; }
+  .gh-sync-copy { min-width: 0; text-align: left; }
+  .gh-bento-grid { min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .gh-bento-grid > * { min-width: 0; grid-column: 1 / -1; }
+  .gh-bento-grid > .gh-building-slot.gh-projects-panel { grid-column: 1 / -1; padding: 16px; }
+  .gh-bento-grid > .gh-stat-grid { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .gh-stat-card { min-width: 0; min-height: 118px; padding: 14px; }
+  .gh-profile-card, .gh-contribution-card, .gh-repos-slot, .gh-language-slot, .gh-activity-slot { padding: 16px; }
+  .gh-profile-name h3 { overflow: visible; overflow-wrap: anywhere; white-space: normal; }
+  .gh-contribution-card .gh-card-heading, .gh-calendar-footer { flex-wrap: wrap; }
+  .gh-calendar-scroll { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-inline: contain; }
+  .gh-stat-label, .gh-repository-main > p, .gh-language-list li, .gh-language-list li strong, .gh-activity-copy > p, .gh-chart-caption, .gh-stack-caption { font-size: 11px; }
+  .gh-stat-card small, .gh-calendar-window, .gh-calendar-footer, .gh-stack-category h5, .gh-stack-tech-name, .gh-current-project-focus { font-size: 10px; }
+  .gh-current-project-title h4 { font-size: 13px; }
+  .gh-current-project-description, .gh-current-project-link { font-size: 11px; }
+  .gh-project-status, .gh-current-project-meta { font-size: 9px; }
+  .gh-repository-heading { align-items: stretch; flex-direction: column; }
+  .gh-repo-controls { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gh-repo-controls label, .gh-repo-controls select { display: block; min-width: 0; width: 100%; max-width: none; }
+  .gh-repo-controls select, .gh-refresh-button, .gh-show-more { min-height: 44px; }
+  .gh-language-layout { min-width: 0; gap: 12px; }
+  .gh-donut { width: 100px; height: 100px; }
+  .gh-donut > div { width: 66px; height: 66px; }
+  .gh-stack-tech-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gh-stack-tech-name { overflow: visible; white-space: normal; }
+  .gh-current-project-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .gh-current-project-link { min-height: 44px; }
+  .gh-activity-detail { overflow: visible; white-space: normal; }
+  .gh-data-footnote { text-align: left; line-height: 1.5; }
+}
+@media (max-width: 430px) { .gh-repo-controls { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 359px) { .gh-language-layout { align-items: center; flex-direction: column; } .gh-stack-tech-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .gh-stack-tech, .gh-stack-tooltip, .gh-current-project, .gh-current-project-link svg, .gh-project-status i::after { transition: none !important; animation: none !important; } }
