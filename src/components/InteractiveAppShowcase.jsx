@@ -11,6 +11,8 @@ import useBoMusicDemoAudio from '../hooks/useBoMusicDemoAudio';
 import useBoDownloaderDemo from '../hooks/useBoDownloaderDemo';
 import { BO_MUSIC_RELEASE_URL } from '../data/boMusicDemoData';
 import { BO_DOWNLOADER_RELEASE_URL } from '../data/boDownloaderDemoData';
+import { useLanguage } from '../i18n/LanguageContext';
+import { trackEvent } from '../utils/analytics';
 import BoDownloaderDemo from './BoDownloaderDemo';
 import './interactive-app-showcase.css';
 
@@ -157,6 +159,7 @@ function PhoneMockup({ app = 'music', hidden = false, player, downloaderDemo, fa
 }
 
 export default function InteractiveAppShowcase({ appRequest }) {
+  const { t } = useLanguage();
   const player = useBoMusicDemoAudio();
   const downloaderDemo = useBoDownloaderDemo();
   const [favorites, setFavorites] = useState(() => readSaved('bo-music-demo-favorites', {}));
@@ -166,31 +169,35 @@ export default function InteractiveAppShowcase({ appRequest }) {
   const dialogRef = useRef(null);
   const openerRef = useRef(null);
   const appInfo = selectedApp === 'music' ? {
-    title: 'BO Music', subtitle: 'OFFLINE AUDIO EXPERIENCE',
-    headingLead: 'Experience', headingAccent: 'BO Music.',
-    lede: 'Go beyond screenshots. Explore an interactive preview of my offline-first music experience.',
-    description: 'A focused Flutter music player built around local playback, a tactile waveform, and album-led color. This web demo recreates the listening surface while keeping the native app’s identity intact.',
+    title: 'BO Music',
+    subtitle: t.showcase.music.subtitle,
+    headingLead: t.showcase.music.headingLead,
+    headingAccent: t.showcase.music.headingAccent,
+    lede: t.showcase.music.lede,
+    description: t.showcase.music.description,
     features: [
-      [WifiOff, 'Offline-first audio', 'Local library playback without a network dependency.'],
-      [Palette, 'Custom dynamic theming', 'Album colors flow into the playback controls.'],
-      [AudioLines, 'Advanced playback controls', 'Waveform seeking, queue, repeat, shuffle, and EQ.'],
+      [WifiOff, t.showcase.music.features[0][0], t.showcase.music.features[0][1]],
+      [Palette, t.showcase.music.features[1][0], t.showcase.music.features[1][1]],
+      [AudioLines, t.showcase.music.features[2][0], t.showcase.music.features[2][1]],
     ],
-    instructions: 'Try the track queue, album colors, equalizer, and playback controls.',
+    instructions: t.showcase.music.instructions,
     downloadUrl: BO_MUSIC_RELEASE_URL,
-    disclaimer: 'Interactive web demo · Native Android features are not simulated',
+    disclaimer: t.showcase.music.disclaimer,
   } : {
-    title: 'BO Downloader', subtitle: 'OBSIDIAN MEDIA SUITE',
-    headingLead: 'Save anything.', headingAccent: 'Beautifully.',
-    lede: 'Explore the Obsidian Media Suite: a refined way to inspect a media link and choose a format.',
-    description: 'The native Flutter app’s obsidian-black and luxury-gold identity, reproduced as a local interactive web demonstration. Media inspection and file progress here are simulated; no platform is contacted.',
+    title: 'BO Downloader',
+    subtitle: t.showcase.downloader.subtitle,
+    headingLead: t.showcase.downloader.headingLead,
+    headingAccent: t.showcase.downloader.headingAccent,
+    lede: t.showcase.downloader.lede,
+    description: t.showcase.downloader.description,
     features: [
-      [Link2, 'Link inspection preview', 'Validate a link locally and explore a sample result.'],
-      [FolderDown, 'Demo download manager', 'Pause, resume, retry, and organize simulated files.'],
-      [Smartphone, 'Obsidian media suite', 'A compact mobile experience with configurable demo preferences.'],
+      [Link2, t.showcase.downloader.features[0][0], t.showcase.downloader.features[0][1]],
+      [FolderDown, t.showcase.downloader.features[1][0], t.showcase.downloader.features[1][1]],
+      [Smartphone, t.showcase.downloader.features[2][0], t.showcase.downloader.features[2][1]],
     ],
-    instructions: 'Try a demo link, choose a format, then manage its simulated progress in Files.',
+    instructions: t.showcase.downloader.instructions,
     downloadUrl: BO_DOWNLOADER_RELEASE_URL,
-    disclaimer: 'Simulated web demonstration · No real downloads or device storage access',
+    disclaimer: t.showcase.downloader.disclaimer,
   };
 
   useEffect(() => {
@@ -242,9 +249,9 @@ export default function InteractiveAppShowcase({ appRequest }) {
 
   return <section id="bo-music-experience" className="bo-showcase-section">
     <div className="bo-showcase-shell">
-      <ScrollReveal direction="up" delay={50}><div className="bo-showcase-eyebrow"><span className="bo-eyebrow-dot" /> BO LABS // INTERACTIVE APP SHOWCASE</div></ScrollReveal>
+      <ScrollReveal direction="up" delay={50}><div className="bo-showcase-eyebrow"><span className="bo-eyebrow-dot" /> {t.showcase.eyebrow}</div></ScrollReveal>
       <div className="bo-app-switcher" role="group" aria-label="Choose an interactive app">
-        <span>SELECT AN APP</span>
+        <span>{t.showcase.selectApp}</span>
         <div>
           <button type="button" className={selectedApp === 'music' ? 'is-active' : ''} aria-pressed={selectedApp === 'music'} onClick={() => setSelectedApp('music')}><AudioLines /> BO Music</button>
           <button type="button" className={selectedApp === 'downloader' ? 'is-active' : ''} aria-pressed={selectedApp === 'downloader'} onClick={() => setSelectedApp('downloader')}><ArrowDownToLine /> BO Downloader</button>
@@ -260,7 +267,7 @@ export default function InteractiveAppShowcase({ appRequest }) {
             {appInfo.features.map(([Icon, title, detail]) => <div key={title}><span><Icon size={17} /></span><div><strong>{title}</strong><small>{detail}</small></div></div>)}
           </div>
           <div className={`bo-demo-instructions${selectedApp === 'downloader' ? ' bo-demo-instructions-gold' : ''}`}><Sparkles size={15} /><span>{appInfo.instructions}</span><MoveRight size={15} /></div>
-          <div className="bo-showcase-actions"><a className={`bo-download-button${selectedApp === 'downloader' ? ' bo-download-button-gold' : ''}`} href={appInfo.downloadUrl} target="_blank" rel="noopener noreferrer"><ArrowDownToLine size={16} /> Download APK</a><button className={`bo-expand-button${selectedApp === 'downloader' ? ' bo-expand-button-gold' : ''}`} type="button" onClick={() => setExpanded(true)}><Smartphone size={16} /> Expand Demo</button></div>
+          <div className="bo-showcase-actions"><a className={`bo-download-button${selectedApp === 'downloader' ? ' bo-download-button-gold' : ''}`} href={appInfo.downloadUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('cta_download_apk', { project: selectedApp === 'music' ? 'bo-music' : 'bo-downloader', source: 'showcase' })}><ArrowDownToLine size={16} /> {t.showcase.downloadApk}</a><button className={`bo-expand-button${selectedApp === 'downloader' ? ' bo-expand-button-gold' : ''}`} type="button" onClick={() => setExpanded(true)}><Smartphone size={16} /> {t.showcase.expandDemo}</button></div>
           <p className="bo-demo-disclaimer">{appInfo.disclaimer}</p>
         </ScrollReveal>
         <ScrollReveal direction="left" delay={100} className="bo-showcase-phone-col">

@@ -4,6 +4,7 @@ import { githubDashboardConfig } from '../data/githubDashboard';
 import { GithubIcon } from './Icons';
 import TechnologyIcon from './TechnologyIcon';
 import ScrollReveal from './ScrollReveal';
+import { useLanguage } from '../i18n/LanguageContext';
 import { dashboardProjects, projectTechnologyCategories, projectTechnologyProjects } from '../data/githubProjectDashboard';
 import './github-dashboard.css';
 
@@ -122,13 +123,13 @@ function LanguageMark({ name, color }) {
 
 function AnimatedNumber({ value, unavailableLabel = 'Unavailable' }) {
   const elementRef = useRef(null);
-  const [displayValue, setDisplayValue] = useState(0);
+  const [displayValue, setDisplayValue] = useState(() => (Number.isFinite(value) ? value : 0));
 
   useEffect(() => {
     if (!Number.isFinite(value)) return undefined;
+    setDisplayValue(value);
     const node = elementRef.current;
     if (!node || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-      setDisplayValue(value);
       return undefined;
     }
 
@@ -138,12 +139,13 @@ function AnimatedNumber({ value, unavailableLabel = 'Unavailable' }) {
       if (!entry.isIntersecting || started) return;
       started = true;
       const startTime = performance.now();
-      const duration = 780;
+      const duration = 700;
       const animate = (now) => {
         const progress = Math.min((now - startTime) / duration, 1);
         const eased = 1 - Math.pow(1 - progress, 3);
         setDisplayValue(Math.round(value * eased));
         if (progress < 1) frame = requestAnimationFrame(animate);
+        else setDisplayValue(value);
       };
       frame = requestAnimationFrame(animate);
       observer.disconnect();
@@ -153,22 +155,81 @@ function AnimatedNumber({ value, unavailableLabel = 'Unavailable' }) {
   }, [value]);
 
   if (!Number.isFinite(value)) return <span>{unavailableLabel}</span>;
-  return <span ref={elementRef}>{new Intl.NumberFormat().format(displayValue)}</span>;
+  const formattedFinal = new Intl.NumberFormat().format(value);
+  return <span ref={elementRef} aria-label={formattedFinal}>{new Intl.NumberFormat().format(displayValue)}</span>;
 }
 
-function StatisticsGrid({ statistics }) {
+function StatisticsGrid({ statistics, latestReleases = {}, labels }) {
+  const releaseEntries = Object.values(latestReleases || {}).filter((item) => item && item.version);
+  const totalReleases = releaseEntries.length;
+  const mostRecentRelease = [...releaseEntries].sort(
+    (a, b) => Date.parse(b.releasedAt || 0) - Date.parse(a.releasedAt || 0)
+  )[0];
+  const latestReleaseDate = mostRecentRelease?.releasedAt ? formatShortDate(mostRecentRelease.releasedAt) : null;
+
   const stats = [
-    { label: 'Public repositories', value: statistics?.publicRepositories, icon: Code2, note: 'Visible repositories' },
-    { label: 'Stars received', value: statistics?.stars, icon: Star, note: 'Across public repositories' },
-    { label: 'Forks received', value: statistics?.forks, icon: GitFork, note: 'Across public repositories' },
-    { label: 'Followers', value: statistics?.followers, icon: GithubIcon, note: 'GitHub community' },
-    { label: 'Public contributions', value: statistics?.publicContributions, icon: CalendarDays, note: statistics?.publicContributions == null ? 'Calendar unavailable' : 'Last 12 months' },
-  ];
+    {
+      key: 'repos',
+      label: labels?.repos || 'Public repositories',
+      value: statistics?.publicRepositories,
+      icon: Code2,
+      note: labels?.reposNote || 'Visible repositories',
+      show: Number.isFinite(statistics?.publicRepositories),
+    },
+    {
+      key: 'stars',
+      label: labels?.stars || 'Stars received',
+      value: statistics?.stars,
+      icon: Star,
+      note: labels?.starsNote || 'Across public repositories',
+      show: Number.isFinite(statistics?.stars) && statistics.stars > 0,
+    },
+    {
+      key: 'contributions',
+      label: labels?.contributions || 'Public contributions',
+      value: statistics?.publicContributions,
+      icon: CalendarDays,
+      note: statistics?.publicContributions == null ? (labels?.contributionsUnavailable || 'Calendar unavailable') : (labels?.contributionsNote || 'Last 12 months'),
+      show: Number.isFinite(statistics?.publicContributions),
+    },
+    {
+      key: 'releases',
+      label: labels?.releases || 'Public releases',
+      value: totalReleases,
+      icon: PackageCheck,
+      note: labels?.releasesNote || 'Tracked release repos',
+      show: totalReleases > 0,
+    },
+    {
+      key: 'latest-release',
+      label: labels?.latestRelease || 'Latest release',
+      textValue: mostRecentRelease?.version || null,
+      icon: GitCommit,
+      note: latestReleaseDate || 'GitHub Releases',
+      show: Boolean(mostRecentRelease?.version),
+    },
+    {
+      key: 'forks',
+      label: labels?.forks || 'Forks received',
+      value: statistics?.forks,
+      icon: GitFork,
+      note: labels?.forksNote || 'Across public repositories',
+      show: Number.isFinite(statistics?.forks) && statistics.forks > 0,
+    },
+    {
+      key: 'followers',
+      label: labels?.followers || 'Followers',
+      value: statistics?.followers,
+      icon: GithubIcon,
+      note: labels?.followersNote || 'GitHub community',
+      show: Number.isFinite(statistics?.followers) && statistics.followers > 0,
+    },
+  ].filter((stat) => stat.show);
 
   return <div className="gh-stat-grid gh-stat-slot" aria-label="GitHub public statistics">
-    {stats.map(({ label, value, icon: Icon, note }) => <article className="gh-card gh-stat-card" key={label}>
+    {stats.map(({ key, label, value, textValue, icon: Icon, note }) => <article className="gh-card gh-stat-card" key={key}>
       <span className="gh-stat-icon"><Icon aria-hidden="true" /></span>
-      <strong className="gh-stat-value"><AnimatedNumber value={value} /></strong>
+      <strong className="gh-stat-value">{textValue ? <span>{textValue}</span> : <AnimatedNumber value={value} />}</strong>
       <span className="gh-stat-label">{label}</span><small>{note}</small>
     </article>)}
   </div>;
@@ -375,6 +436,7 @@ function ProfileCard({ profile }) {
 }
 
 export default function GitHubDashboard() {
+  const { t } = useLanguage();
   const [snapshot, setSnapshot] = useState(readSnapshot);
   const [loading, setLoading] = useState(() => !snapshot);
   const [refreshing, setRefreshing] = useState(false);
@@ -451,10 +513,10 @@ export default function GitHubDashboard() {
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <ScrollReveal direction="up">
         <div className="gh-section-heading">
-          <div><span className="gh-section-kicker">04 // DEVELOPER COMMAND CENTER</span><h2>Behind the Code.</h2><p>Explore my development activity, technologies, and open-source projects.</p></div>
+          <div><span className="gh-section-kicker">{t.github.kicker}</span><h2>{t.github.heading}</h2><p>{t.github.subtitle}</p></div>
           <div className="gh-sync-control">
-            <div className="gh-sync-copy" aria-live="polite"><span>{refreshing ? 'Syncing public data…' : isCached ? 'Cached public data' : snapshot?.cacheState === 'refreshed' ? 'Just refreshed' : snapshot ? 'Fresh public data' : loading ? 'Connecting to GitHub…' : 'Sync unavailable'}</span><time dateTime={snapshot?.fetchedAt || undefined}>{formatTimestamp(snapshot?.fetchedAt)}</time></div>
-            <button type="button" className="gh-refresh-button" onClick={refreshDashboard} disabled={refreshing || cooldownSeconds > 0} aria-label={cooldownSeconds ? `Refresh available in ${cooldownSeconds} seconds` : 'Refresh GitHub data'} title={cooldownSeconds ? `Available in ${cooldownSeconds}s` : 'Refresh public GitHub data'}><RefreshCw aria-hidden="true" className={refreshing ? 'gh-spin' : ''} />{cooldownSeconds ? `${cooldownSeconds}s` : 'Refresh'}</button>
+            <div className="gh-sync-copy" aria-live="polite"><span>{refreshing ? t.github.syncing : isCached ? t.github.cached : snapshot?.cacheState === 'refreshed' ? t.github.refreshed : snapshot ? t.github.fresh : loading ? t.github.connecting : t.github.unavailable}</span><time dateTime={snapshot?.fetchedAt || undefined}>{formatTimestamp(snapshot?.fetchedAt)}</time></div>
+            <button type="button" className="gh-refresh-button" onClick={refreshDashboard} disabled={refreshing || cooldownSeconds > 0} aria-label={cooldownSeconds ? `Refresh available in ${cooldownSeconds} seconds` : t.github.refresh} title={cooldownSeconds ? `Available in ${cooldownSeconds}s` : t.github.refresh}><RefreshCw aria-hidden="true" className={refreshing ? 'gh-spin' : ''} />{cooldownSeconds ? `${cooldownSeconds}s` : t.github.refresh}</button>
           </div>
         </div>
       </ScrollReveal>
@@ -468,14 +530,14 @@ export default function GitHubDashboard() {
         </> : <>
           <ProfileCard profile={snapshot?.profile} />
           <ContributionHeatmap calendar={snapshot?.contributionCalendar} unavailableReason={snapshot?.contributionUnavailableReason} />
-          <StatisticsGrid statistics={snapshot?.statistics} />
+          <StatisticsGrid statistics={snapshot?.statistics} latestReleases={snapshot?.latestReleases} labels={t.github.stats} />
           <RepositoryExplorer repositories={snapshot?.repositories || []} repositoriesComplete={snapshot?.repositoriesComplete !== false} />
           <LanguageDistribution languages={snapshot?.languages || []} coverage={snapshot?.languageCoverage || { includedRepositories: 0, totalRepositories: 0, partial: false }} />
           <ActivityTimeline events={snapshot?.events || []} warnings={snapshot?.warnings || []} />
           <CurrentlyBuildingCard latestReleases={snapshot?.latestReleases} repositories={snapshot?.repositories || []} />
         </>}
       </div>
-      <p className="gh-data-footnote">Public GitHub data only · Cached for about 30 minutes · No private repository information is requested.</p>
+      <p className="gh-data-footnote">{t.github.footnote}</p>
     </div>
   </section>;
 }

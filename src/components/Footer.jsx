@@ -1,12 +1,15 @@
 import React from 'react';
-import { ArrowUp, Heart, Mail, MessageSquare } from 'lucide-react';
-import { 
-  GithubIcon, LinkedinIcon, WhatsAppIcon, InstagramIcon, 
-  XIcon, TelegramIcon, FacebookIcon, PaypalIcon 
+import { ArrowUp, Mail } from 'lucide-react';
+import {
+  GithubIcon, LinkedinIcon, WhatsAppIcon, InstagramIcon,
+  XIcon, TelegramIcon, FacebookIcon, PaypalIcon
 } from './Icons';
 import { profileData } from '../data/profile';
+import { useLanguage } from '../i18n/LanguageContext';
+import { trackEvent } from '../utils/analytics';
 
 export default function Footer() {
+  const { t } = useLanguage();
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -14,9 +17,9 @@ export default function Footer() {
   return (
     <footer className="py-12 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#070709] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-zinc-200 dark:border-zinc-800/80">
-          
+
           {/* Brand Info */}
           <div className="flex items-center gap-3">
             <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 font-display font-extrabold text-sm">
@@ -27,7 +30,7 @@ export default function Footer() {
                 {profileData.name}
               </span>
               <p className="text-[11px] font-mono-accent text-zinc-500 dark:text-zinc-400">
-                Full-Stack & Flutter Developer • Taza, Morocco
+                {t.footer.role}
               </p>
             </div>
           </div>
@@ -49,6 +52,9 @@ export default function Footer() {
                 key={label}
                 href={href}
                 {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                onClick={() => {
+                  if (label === 'WhatsApp Message') trackEvent('cta_whatsapp', { source: 'footer' });
+                }}
                 aria-label={label}
                 title={label}
                 className="p-2 rounded-full hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-white transition-colors"
@@ -62,10 +68,10 @@ export default function Footer() {
           <button
             type="button"
             onClick={scrollToTop}
-            aria-label="Scroll back to top"
+            aria-label={t.footer.backToTop}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-mono-accent text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors shadow-xs"
           >
-            <span>Back to top</span>
+            <span>{t.footer.backToTop}</span>
             <ArrowUp className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -73,10 +79,10 @@ export default function Footer() {
         {/* Bottom Details */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 dark:text-zinc-500 gap-4">
           <p>
-            © {new Date().getFullYear()} {profileData.name}. All rights reserved.
+            © {new Date().getFullYear()} {profileData.name}. {t.footer.rights}
           </p>
           <p className="font-mono-accent text-[11px] flex items-center gap-1">
-            <span>High-Contrast Minimalist Architecture • OFPPT Digital Development</span>
+            <span>{t.footer.tagline}</span>
           </p>
         </div>
 

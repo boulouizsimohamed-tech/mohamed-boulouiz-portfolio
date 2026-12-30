@@ -6,56 +6,65 @@ export const projectsData = [
     categoryLabel: "Mobile App",
     badge: "Offline Media Player",
     subtitle: "Offline Local Music & Video Player for Android & iOS",
-    tagline: "Engineered with Flutter, high-fidelity audio decoding, custom dynamic theming, and lock-screen hardware integration.",
-    summary: "BO Music is an offline multimedia mobile app tailored for audio and video enthusiasts. It bypasses network reliance by providing a gapless, low-latency local media player equipped with a floating theme selector, collapsible mini-player, earphone media button controls, custom video sizing overlays, and scheduled daily notifications.",
+    tagline: "Offline-first Flutter player with local audio decoding, dynamic album theming, and headset media controls.",
+    summary: "BO Music is an offline multimedia mobile app for playing local audio and video files without relying on an internet connection. It includes a floating theme selector, collapsible mini-player, earphone button controls, video aspect ratio overlays, and scheduled local notifications.",
+    problem: "Many mobile media players are cluttered with ads, online feeds, and unnecessary permissions when all a user wants is reliable offline playback of their own files.",
+    solution: "Built a focused Flutter application around just_audio and local storage (Hive) with gapless playback, dynamic theming driven by album art, and native headset/lock-screen controls.",
+    role: "Sole Developer & UI/UX Designer",
+    status: "Active · Public APK releases on GitHub",
     coverAccent: "from-cyan-500/20 via-teal-500/10 to-zinc-900/40",
     borderAccent: "hover:border-cyan-500/50",
     accentColor: "#06b6d4",
-    tags: ["Flutter", "Dart", "just_audio", "Custom Theming", "Media Controls", "Local Notifications", "Android/iOS"],
+    screenshots: [
+      { src: "/images/bo-music/banner-1-offline.jpg", alt: "BO Music offline playback interface" },
+      { src: "/images/bo-music/banner-2-themes.jpg", alt: "BO Music dynamic theme selector" },
+      { src: "/images/bo-music/banner-3-updates.jpg", alt: "BO Music controls and updates view" },
+    ],
+    tags: ["Flutter", "Dart", "just_audio", "Hive", "Custom Theming", "Local Notifications", "Android/iOS"],
     metrics: [
       { label: "Audio Latency", value: "<15ms" },
       { label: "Local Formats", value: "MP3, FLAC, MP4, MKV" },
       { label: "Theme Styles", value: "6 Dynamic Palettes" },
-      { label: "Notification Cycle", value: "Daily Scheduled" }
+      { label: "Notification Cycle", value: "Daily Scheduled" },
     ],
     features: [
       {
-        title: "Audiophile-Grade Offline Playback Engine",
-        desc: "Integrated with just_audio for flawless gapless playback, custom equalizer support, hardware audio focus handling, and seamless background execution."
+        title: "Offline Playback Engine",
+        desc: "Integrated with just_audio for gapless local playback, equalizer support, audio focus handling, and background execution.",
       },
       {
         title: "Floating Dynamic Theme Selector",
-        desc: "An intuitive floating control allowing users to switch color schemes on the fly between high-contrast obsidian dark, luxury gold, neon emerald, and pure light modes."
+        desc: "Switch color schemes on the fly between high-contrast dark, amber gold, emerald, and light modes.",
       },
       {
-        title: "Gesture-Driven Collapsible Mini-Player",
-        desc: "A floating bottom bar mini-player that expands with smooth physics into a full-screen view featuring rotating vinyl artwork, lyrics display, and scrub controls."
+        title: "Collapsible Mini-Player",
+        desc: "Persistent bottom mini-player expanding into a full-screen player with artwork and seek controls.",
       },
       {
-        title: "Earphone & Bluetooth Media Interceptor",
-        desc: "Hardware-level listener capturing wired earphone click sequences (single-click play/pause, double-click skip, triple-click previous) and Bluetooth AVRCP commands."
+        title: "Headset & Bluetooth Controls",
+        desc: "Handles wired earphone click sequences and Bluetooth AVRCP media actions.",
       },
       {
-        title: "Adaptive Video Sizing Overlays",
-        desc: "Dynamic aspect ratio controls (16:9, 4:3, Fill, Fit, Crop) alongside gesture swipes for brightness, volume, and playback seek."
+        title: "Adaptive Video Sizing",
+        desc: "Aspect ratio modes (16:9, 4:3, Fill, Fit, Crop) with gesture controls for brightness, volume, and seek.",
       },
       {
-        title: "Scheduled Daily Engagement Notifications",
-        desc: "Native local notifications engine dispatching gentle daily musical reminders and personalized track suggestions without consuming battery or requiring internet."
-      }
+        title: "Scheduled Local Notifications",
+        desc: "Dispatches daily offline listening reminders using native local notification scheduling.",
+      },
     ],
     architecture: {
-      overview: "Clean Architecture adhering to BLoC state management and strict separation of concerns.",
+      overview: "Separated presentation, audio controller, hardware bridge, and local cache layers.",
       layers: [
-        "Presentation: Flutter widgets with reactive ValueNotifiers and animated builders.",
-        "Audio Controller: AudioPlayer abstraction wrapper around just_audio and audio_service.",
+        "Presentation: Flutter widgets with reactive state updates and smooth transitions.",
+        "Audio Controller: Abstraction wrapper around just_audio and audio_service.",
         "Hardware Interceptor: MethodChannel bridge for physical headset buttons and notification center.",
-        "Storage & Cache: Hive local database for playlist caching, playback positions, and theme preferences."
-      ]
+        "Storage & Cache: Hive local database for playlists, playback positions, and theme preferences.",
+      ],
     },
     demoType: "audio-player",
     downloadUrl: "https://github.com/boulouizsimohamed-tech/BO-Music-Releases",
-    downloadLabel: "Download Latest Release (APK)"
+    downloadLabel: "Download Latest Release (APK)",
   },
   {
     id: "bo-downloader",
@@ -63,53 +72,60 @@ export const projectsData = [
     category: "mobile",
     categoryLabel: "Mobile & Backend",
     badge: "Media Engine & FastAPI",
-    subtitle: "High-Performance Multi-Source Media Extraction & Downloader",
-    tagline: "Ultra-fast media extraction powered by a sleek Flutter client and a high-throughput Python FastAPI backend utilizing yt-dlp.",
-    summary: "BO Downloader provides a clean, zero-clutter solution for downloading videos and audio streams from diverse web platforms. By offloading heavy media stream resolution and demuxing to an asynchronous FastAPI backend running yt-dlp, the Flutter app guarantees instant link analysis, selectable resolutions (up to 4K and 320kbps MP3), and resumable background downloads.",
+    subtitle: "Flutter Client & FastAPI + yt-dlp Media Extraction Engine",
+    tagline: "Clean format selection and background task management powered by a decoupled Python FastAPI + yt-dlp backend.",
+    summary: "BO Downloader pairs a minimalist Flutter interface with an asynchronous Python FastAPI service running yt-dlp. It inspects media metadata, presents selectable video/audio formats, and manages resumable background tasks — designed for media you have permission to save.",
+    problem: "Handling media metadata inspection and format conversion directly on a mobile device is slow, drains battery, and produces inconsistent results across formats.",
+    solution: "Offloaded stream metadata parsing and format selection to an async FastAPI + yt-dlp microservice, while the Flutter client focuses on clean format selection and resilient background task queues.",
+    role: "Full-Stack Mobile & Backend Developer",
+    status: "Active · Public APK releases on GitHub",
     coverAccent: "from-amber-500/20 via-yellow-500/10 to-zinc-900/40",
     borderAccent: "hover:border-amber-500/50",
     accentColor: "#f59e0b",
-    tags: ["Flutter", "Dart", "Python", "FastAPI", "yt-dlp", "background_downloader", "Async Queues"],
+    screenshots: [
+      { src: "/images/bo-downloader/banner-showcase.jpg", alt: "BO Downloader interface and format selection showcase" },
+    ],
+    tags: ["Flutter", "Dart", "Python", "FastAPI", "yt-dlp", "background_downloader", "REST API"],
     metrics: [
-      { label: "Resolution Support", value: "Up to 4K & 60fps" },
-      { label: "Audio Extraction", value: "320kbps MP3" },
-      { label: "Backend Response", value: "<120ms metadata" },
-      { label: "Download Engine", value: "Multi-threaded" }
+      { label: "Video Formats", value: "Selectable up to 4K" },
+      { label: "Audio Format", value: "MP3 / M4A extraction" },
+      { label: "Backend Stack", value: "Async FastAPI + yt-dlp" },
+      { label: "Task Engine", value: "Resumable background" },
     ],
     features: [
       {
-        title: "Multi-Platform Media Parser",
-        desc: "Seamlessly parses direct video links, short-form clips, and playlists from all major web platforms with zero client-side overhead."
+        title: "Structured Metadata & Format Selection",
+        desc: "Parses media URLs via the backend to list available resolutions, codecs, and audio-only streams in a clean picker.",
       },
       {
-        title: "Asynchronous FastAPI Core",
-        desc: "High-throughput asynchronous Python microservice utilizing yt-dlp to inspect stream manifests, extract clean MP4/M4A/MP3 links, and deliver structured JSON responses."
+        title: "Asynchronous FastAPI Microservice",
+        desc: "Python async endpoints with Pydantic validation wrapping yt-dlp to return structured JSON metadata.",
       },
       {
-        title: "Resumable Background Downloader",
-        desc: "Employs background_downloader with native Android WorkManager and iOS BackgroundTasks to preserve download progress across app restarts and network interruptions."
+        title: "Resumable Background Tasks",
+        desc: "Uses background_downloader with native Android/iOS task schedulers to preserve progress across interruptions.",
       },
       {
-        title: "Automatic MP3 Conversion & Metadata Tagging",
-        desc: "Fast server-side audio demuxing and ID3 metadata injection, providing embedded album covers, track titles, and artist credits."
+        title: "Audio Extraction & Tagging",
+        desc: "Optional server-side audio conversion with clean filename formatting and metadata tagging.",
       },
       {
-        title: "Smart Clipboard Listener",
-        desc: "Detects copied media URLs automatically upon app opening, offering immediate one-tap resolution without manual pasting."
-      }
+        title: "Quick Clipboard Detection",
+        desc: "Detects copied media links when opened so users can inspect formats with fewer taps.",
+      },
     ],
     architecture: {
-      overview: "Decoupled asynchronous client-server architecture built for maximum extraction speed and zero device throttling.",
+      overview: "Decoupled client-server pipeline separating the Flutter UI from media extraction logic.",
       layers: [
-        "Flutter Client: Material 3 high-contrast UI with reactive download progress bars.",
-        "FastAPI Service: Python 3.11+ async endpoints with Pydantic request models.",
-        "Stream Engine: yt-dlp backend worker with ffmpeg post-processing pipeline.",
-        "Background Daemon: Native background downloader keeping persistent notification bars."
-      ]
+        "Flutter Client: High-contrast mobile UI with format selector and task progress list.",
+        "FastAPI Service: Async Python endpoints with Pydantic request/response schemas.",
+        "Extraction Engine: yt-dlp worker with optional ffmpeg post-processing.",
+        "Background Queue: Native background downloader with persistent status notifications.",
+      ],
     },
     demoType: "downloader",
     downloadUrl: "https://github.com/boulouizsimohamed-tech/BO-Downloader-Releases",
-    downloadLabel: "Download Latest Release (APK)"
+    downloadLabel: "Download Latest Release (APK)",
   },
   {
     id: "boulouiz-shop",
@@ -117,50 +133,62 @@ export const projectsData = [
     category: "web",
     categoryLabel: "Full-Stack Web",
     badge: "E-Commerce Platform",
-    subtitle: "Full-Stack Luxury Clothing E-Commerce & Brand Platform",
-    tagline: "End-to-end luxury fashion shopping experience featuring a normalized MySQL relational architecture, Next.js, PHP, and custom visual identity.",
-    summary: "BOULOUIZ SHOP is an e-commerce platform built for high-end fashion and streetwear merchandising. It unites a minimalist, editorial-grade Next.js frontend with robust PHP backend controllers and a strictly normalized MySQL relational database (3NF), ensuring ACID-compliant transaction safety, accurate inventory tracking across multiple sizes, and an effortless checkout experience.",
+    subtitle: "Full-Stack Clothing E-Commerce & Normalized MySQL Schema",
+    tagline: "Luxury-inspired apparel storefront combining Next.js, PHP, Tailwind/Bootstrap, and a strict 3NF MySQL database.",
+    summary: "BOULOUIZ SHOP is a full-stack e-commerce project built around clean editorial presentation and solid relational database design. It connects a responsive storefront with PHP backend controllers and a 3NF-normalized MySQL schema to manage products, variants, sizes, orders, and inventory consistently.",
+    problem: "Small fashion storefronts often suffer from duplicated product records, inconsistent stock counts across sizes, and cluttered checkout flows.",
+    solution: "Designed a strict 3NF relational schema in MySQL with dedicated SKU/variant tables and foreign keys, paired with a clean catalog UI, multi-attribute filtering, and a structured admin view.",
+    role: "Full-Stack Web Developer & Brand Designer",
+    status: "Academic & Portfolio Project · Live URL pending",
     coverAccent: "from-amber-500/20 via-yellow-500/10 to-zinc-900/40",
     borderAccent: "hover:border-amber-500/50",
     accentColor: "#f59e0b",
-    tags: ["Next.js", "PHP", "MySQL", "JavaScript (ES6+)", "Bootstrap", "jQuery", "Brand Identity"],
+    screenshots: [
+      { src: "/images/boulouiz-shop/banner-1-hero.jpg", alt: "BOULOUIZ SHOP hero landing page" },
+      { src: "/images/boulouiz-shop/banner-2-catalog.jpg", alt: "BOULOUIZ SHOP catalog and filters" },
+      { src: "/images/boulouiz-shop/banner-3-admin.jpg", alt: "BOULOUIZ SHOP admin dashboard" },
+      { src: "/images/boulouiz-shop/banner-4-auth.jpg", alt: "BOULOUIZ SHOP authentication flow" },
+    ],
+    tags: ["Next.js", "React", "PHP", "Laravel", "MySQL", "Tailwind CSS", "Bootstrap", "Brand Identity"],
     metrics: [
-      { label: "Database Normalization", value: "Strict 3NF" },
-      { label: "Frontend", value: "Next.js & Bootstrap" },
-      { label: "Checkout Flow", value: "Multi-Step" },
-      { label: "Brand Identity", value: "Custom Typography & Packaging" }
+      { label: "Database Design", value: "Strict 3NF MySQL" },
+      { label: "Frontend", value: "Next.js & Responsive CSS" },
+      { label: "Checkout Flow", value: "Multi-Step Cart" },
+      { label: "Identity", value: "Logo & Packaging" },
     ],
     features: [
       {
         title: "Strict 3NF Normalized Relational Schema",
-        desc: "Engineered with normalized entities (Categories, Products, SKU Variants, Sizes, Inventories, Orders, LineItems) to eliminate data redundancy and prevent stock anomalies."
+        desc: "Structured entities (Categories, Products, Variants, Sizes, Inventory, Orders, LineItems) to prevent redundancy and stock anomalies.",
       },
       {
-        title: "Editorial Luxury Visual Experience",
-        desc: "High-contrast minimalist layout inspired by luxury fashion lookbooks, featuring smooth micro-interactions, responsive grids, and crisp typography."
+        title: "Editorial Storefront Layout",
+        desc: "Minimalist lookbook-inspired product grid with responsive breakpoints and clear typography.",
       },
       {
-        title: "Dynamic Filter & Instant Catalog Search",
-        desc: "Client-side and server-assisted filtering by collection, garment category, size availability, color, and price range with instant state synchronisation."
+        title: "Catalog Filtering & Search",
+        desc: "Filter garments by category, collection, size availability, color, and price range.",
       },
       {
-        title: "Persistent Cart & Order Management",
-        desc: "Session-managed shopping bag with coupon code logic, automatic tax/shipping calculations, and order confirmation receipt generation."
+        title: "Cart & Order Management",
+        desc: "Session-backed cart logic with order summary calculation and admin order tracking.",
       },
       {
-        title: "Bespoke Brand Identity & Packaging",
-        desc: "Complete visual branding including vector logo, garment hangtags, packaging mockups, and cohesive digital design language."
-      }
+        title: "Visual Brand Identity",
+        desc: "Vector logo, hangtags, packaging mockups, and cohesive storefront color system.",
+      },
     ],
     architecture: {
-      overview: "Scalable MVC architecture separating responsive presentation from PHP business services and normalized relational data layers.",
+      overview: "MVC-style separation between storefront views, PHP backend controllers, and normalized MySQL storage.",
       layers: [
-        "Presentation: Next.js components complemented by custom CSS and optimized JavaScript.",
-        "API Controller: PHP REST endpoints handling cart validation, order creation, and inventory locks.",
-        "Database Layer: MySQL engine configured with foreign key cascades, unique indexing, and transactions."
-      ]
+        "Presentation: Next.js / responsive CSS storefront components.",
+        "API / Controller Layer: PHP endpoints for catalog queries, cart validation, and order creation.",
+        "Database Layer: MySQL with foreign keys, indexing, and transactional integrity.",
+      ],
     },
-    demoType: "ecommerce"
+    demoType: "ecommerce",
+    // TODO: Add real deployed URL once hosted (button only renders for valid https:// URLs)
+    liveUrl: "TODO: https://your-boulouiz-shop-url.com",
   },
   {
     id: "design-storefront",
@@ -168,49 +196,55 @@ export const projectsData = [
     category: "design",
     categoryLabel: "UI/UX & Design",
     badge: "Digital Product Design",
-    subtitle: "Curated Commercial Graphics, Vector Assets & Brand Mockups",
-    tagline: "A commercial suite of seasonal illustrations, transparent PNG asset bundles, and photorealistic mockups created for Creative Market and Ballwool.",
-    summary: "A curated digital design portfolio and storefront merchandising system developed for international creative marketplaces including Ballwool and Creative Market. Spanning seasonal thematic illustrations, transparent PNG asset packs, apparel mockups, and promotional video advertising campaigns, this project exemplifies how thoughtful design systems drive commercial success.",
+    subtitle: "Commercial Graphics, Transparent PNG Packs & Apparel Mockups",
+    tagline: "Seasonal illustrations, 300 DPI PNG bundles, and product mockups created for Ballwool and Creative Market.",
+    summary: "A collection of digital design assets and storefront merchandising systems prepared for online creative marketplaces (Ballwool and Creative Market). Covers transparent PNG bundles, apparel and packaging mockups, and short promotional visuals.",
+    problem: "Independent sellers and small brands need print-ready graphics and consistent mockups that look cohesive across store listings without spending time editing every asset manually.",
+    solution: "Built reusable master templates, 300 DPI export pipelines, and clean apparel/packaging mockup scenes tailored to marketplace guidelines.",
+    role: "Digital Product Designer",
+    status: "Published on marketplaces · Store URLs pending",
     coverAccent: "from-purple-500/20 via-pink-500/10 to-zinc-900/40",
     borderAccent: "hover:border-purple-500/50",
     accentColor: "#a855f7",
-    tags: ["Brand Identity", "Logo Design", "Product Mockups", "Promotional Video Ads", "Canva", "Google Flow", "Creative Market", "Ballwool"],
+    screenshots: [],
+    tags: ["UI/UX Design", "Brand Identity", "Logo Design", "Product Mockups", "Canva", "Creative Market", "Ballwool"],
     metrics: [
       { label: "Marketplaces", value: "Ballwool & Creative Market" },
       { label: "Asset Quality", value: "300 DPI Transparent PNG" },
-      { label: "Mockup Types", value: "Apparel, Print & Packaging" },
-      { label: "Video Ads", value: "High-CTR Kinetic Reels" }
+      { label: "Mockup Types", value: "Apparel & Packaging" },
+      { label: "Deliverables", value: "PNG, SVG, Video Ads" },
     ],
     features: [
       {
-        title: "Curated Commercial Vector & PNG Asset Packs",
-        desc: "Carefully produced seasonal illustrations, holiday graphics, and typography vectors exported as crisp, transparent PNGs ready for merchandise printing."
+        title: "Commercial PNG & Vector Packs",
+        desc: "Seasonal graphics and typography elements exported cleanly at 300 DPI with transparent backgrounds.",
       },
       {
-        title: "Photorealistic Apparel & Packaging Mockups",
-        desc: "High-contrast 3D garment presentations (oversized hoodies, t-shirts, caps) and packaging scenes crafted to elevate customer conversion rates."
+        title: "Apparel & Packaging Mockups",
+        desc: "High-contrast product scenes for hoodies, t-shirts, caps, and retail packaging.",
       },
       {
-        title: "Promotional Kinetic Video Advertisements",
-        desc: "Engaging social media promotional video ads designed with rhythmic kinetic typography, dynamic camera pans, and call-to-actions."
+        title: "Short Promotional Video Ads",
+        desc: "Social-ready motion clips with clean typography and clear calls to action.",
       },
       {
-        title: "Storefront UX & Google Flow Mapping",
-        desc: "Comprehensive user journey diagrams, category taxonomy layouts, and conversion flow designs mapped out using Google Flow."
+        title: "Marketplace-Ready Formatting",
+        desc: "Consistent dimensions, color profiles, and listing previews tailored for online stores.",
       },
-      {
-        title: "Strict Commercial Quality Compliance",
-        desc: "Assets pre-calibrated to 300+ DPI CMYK/RGB color profiles adhering to global digital marketplace requirements."
-      }
     ],
     architecture: {
-      overview: "Systematic digital production pipeline bridging vector illustration, product mockups, and video advertising.",
+      overview: "Repeatable design pipeline from concept sketch to marketplace-ready export bundles.",
       layers: [
-        "Design Foundation: Master vector asset libraries, color harmonies, and typography palettes.",
-        "3D Mockup Pipeline: High-resolution displacement maps and lighting layers for photorealistic rendering.",
-        "Distribution Pipeline: Batch export scripts for PNG, SVG, PDF, and MP4 video formats."
-      ]
+        "Design Foundation: Vector master files, color palettes, and typography scales.",
+        "Mockup Pipeline: Reusable apparel and packaging presentation templates.",
+        "Export Pipeline: Organized delivery packs in PNG, SVG, PDF, and MP4 formats.",
+      ],
     },
-    demoType: "design-gallery"
-  }
+    demoType: "design-gallery",
+    // TODO: Add real marketplace store URLs (buttons only render for valid https:// URLs)
+    storeUrl: "TODO: https://your-creative-market-or-ballwool-store-url.com",
+  },
 ];
+
+export const isValidExternalUrl = (url) =>
+  typeof url === "string" && /^https?:\/\//i.test(url.trim()) && !url.trim().toUpperCase().startsWith("TODO");

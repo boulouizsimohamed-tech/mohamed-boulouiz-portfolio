@@ -19,7 +19,7 @@ export default function useBoMusicDemoAudio() {
   const [repeatMode, setRepeatMode] = useState('off');
   const [eqPreset, setEqPreset] = useState('Normal');
   const [customEq, setCustomEq] = useState([0, 0, 0, 0]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const audioRef = useRef(null);
   const audioContextRef = useRef(null);
@@ -72,10 +72,15 @@ export default function useBoMusicDemoAudio() {
     const audio = audioRef.current;
     if (!audio) return;
     try {
+      if (!audio.getAttribute('src')) {
+        setIsLoading(true);
+        audio.src = BO_MUSIC_DEMO_TRACKS[trackIndexRef.current].audio;
+      }
       await startAudioGraph();
       await audio.play();
       setError('');
     } catch {
+      setIsLoading(false);
       setIsPlaying(false);
       setError('Playback could not start. Tap play again or check the browser audio settings.');
     }
@@ -84,7 +89,7 @@ export default function useBoMusicDemoAudio() {
 
   useEffect(() => {
     const audio = new Audio();
-    audio.preload = 'metadata';
+    audio.preload = 'none';
     audio.volume = volume;
     audioRef.current = audio;
     const onLoaded = () => { setDuration(Number.isFinite(audio.duration) ? audio.duration : 0); setIsLoading(false); setError(''); };
@@ -141,11 +146,16 @@ export default function useBoMusicDemoAudio() {
     const audio = audioRef.current;
     if (!audio) return;
     audio.pause();
-    audio.src = BO_MUSIC_DEMO_TRACKS[trackIndex].audio;
-    audio.load();
+    if (pendingPlayRef.current) {
+      audio.src = BO_MUSIC_DEMO_TRACKS[trackIndex].audio;
+      audio.load();
+      setIsLoading(true);
+    } else {
+      audio.removeAttribute('src');
+      setIsLoading(false);
+    }
     setCurrentTime(0);
     setDuration(0);
-    setIsLoading(true);
     setError('');
   }, [trackIndex]);
 

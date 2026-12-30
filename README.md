@@ -123,7 +123,24 @@ Copy `.env.example` to `.env`:
 ```bash
 cp .env.example .env
 ```
-*(All variables are pre-configured with safe production defaults).*
+
+#### Public Client Variables (`VITE_*`)
+- `VITE_SITE_URL` — Canonical site URL (default: `https://mohamed-boulouiz-portfolio.vercel.app`)
+- `VITE_EMAIL`, `VITE_PHONE`, `VITE_PHONE_DISPLAY`, `VITE_GITHUB_URL`, `VITE_LINKEDIN_URL`, `VITE_WHATSAPP_URL`, `VITE_LOCATION`
+
+#### Contact Form Backend Setup (Resend + Vercel Serverless)
+The contact form sends `POST /api/contact` to `api/contact.js`, which delivers emails through [Resend](https://resend.com). If these environment variables are missing, the API returns HTTP `503` and the UI displays prefilled **Email me directly** (`mailto:`) and **WhatsApp me** fallback buttons (never a fake success).
+
+1. Create a free account at [resend.com](https://resend.com).
+2. Create an API key in **API Keys** (`re_...`).
+3. Either verify your own domain in **Domains** (recommended), or use Resend's test sender `Portfolio <onboarding@resend.dev>` (note: with the test sender, Resend only delivers to your own Resend account email).
+4. In **Vercel → Project → Settings → Environment Variables**, add:
+   - `RESEND_API_KEY` — your Resend API key (server-only, never prefix with `VITE_`)
+   - `CONTACT_TO_EMAIL` — your destination inbox email address
+   - `CONTACT_FROM_EMAIL` — e.g. `Portfolio <onboarding@resend.dev>` or `Portfolio <contact@yourdomain.com>`
+5. Redeploy on Vercel.
+
+For local testing of `api/contact.js`, place those variables in `.env.local` (gitignored) and run `vercel dev`.
 
 ### 4. Run Development Server
 ```bash
