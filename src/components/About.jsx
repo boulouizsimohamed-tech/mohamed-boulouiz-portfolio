@@ -86,7 +86,7 @@ export default function About({ onOpenResume }) {
 
             {/* OFPPT Education Card */}
             <ScrollReveal direction="left" delay={220}>
-              <div className="p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 backdrop-blur-md relative overflow-hidden premium-card">
+              <div className="p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/90 dark:bg-zinc-900/60 relative overflow-hidden premium-card">
                 <div className="flex items-start gap-4">
                   <div className="p-3 rounded-xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 shrink-0">
                     <GraduationCap className="w-6 h-6" />

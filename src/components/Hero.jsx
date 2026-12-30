@@ -48,8 +48,14 @@ export default function Hero({ onOpenResume }) {
 
   return (
     <section className="relative pt-20 pb-12 sm:pt-24 sm:pb-16 lg:pt-24 lg:pb-20 min-h-[calc(100vh-4.5rem)] flex items-center overflow-hidden bg-grid-pattern">
-      {/* Ambient background glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[500px] h-[250px] sm:h-[300px] bg-gradient-to-tr from-amber-500/10 via-emerald-500/10 to-cyan-500/10 blur-3xl pointer-events-none -z-10 rounded-full animate-ambient-drift" />
+      {/* Static lightweight radial glow (no animated blur-3xl repaint) */}
+      <div
+        className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] sm:w-[540px] h-[260px] sm:h-[320px] pointer-events-none -z-10 rounded-full opacity-70"
+        style={{
+          background: 'radial-gradient(ellipse at center, rgba(245,158,11,0.12) 0%, rgba(16,185,129,0.08) 45%, rgba(6,182,212,0.06) 70%, transparent 100%)',
+        }}
+        aria-hidden="true"
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
@@ -59,7 +65,7 @@ export default function Hero({ onOpenResume }) {
 
             {/* Status & Location Pill */}
             <ScrollReveal direction="down" delay={80}>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-full border border-zinc-200/90 dark:border-zinc-800/90 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md shadow-xs mb-4 sm:mb-5">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-full border border-zinc-200/90 dark:border-zinc-800/90 bg-white/95 dark:bg-zinc-900/95 shadow-xs mb-4 sm:mb-5">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -120,7 +126,7 @@ export default function Hero({ onOpenResume }) {
                   <a
                     href="#contact"
                     onClick={() => trackEvent('cta_contact', { source: 'hero' })}
-                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full text-sm font-semibold border border-zinc-300 dark:border-zinc-700 bg-white/80 dark:bg-zinc-900/80 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all duration-200 backdrop-blur-md active:scale-[0.98]"
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full text-sm font-semibold border border-zinc-300 dark:border-zinc-700 bg-white/95 dark:bg-zinc-900/95 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all duration-200 active:scale-[0.98]"
                   >
                     <span>{t.hero.contactMe}</span>
                     <ArrowUpRight className="w-4 h-4" />

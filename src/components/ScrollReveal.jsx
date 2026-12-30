@@ -6,7 +6,7 @@ export default function ScrollReveal({
   delay = 0, 
   direction = 'up', // 'up', 'down', 'left', 'right', 'scale', 'none'
   threshold = 0.05,
-  duration = 550
+  duration = 400
 }) {
   const [isVisible, setIsVisible] = useState(false);
   const domRef = useRef(null);
@@ -29,7 +29,7 @@ export default function ScrollReveal({
           }
         });
       },
-      { threshold, rootMargin: '0px 0px -20px 0px' }
+      { threshold, rootMargin: '0px 0px -10px 0px' }
     );
 
     const currentElem = domRef.current;
@@ -42,22 +42,22 @@ export default function ScrollReveal({
     };
   }, [threshold]);
 
-  // Initial transform offset based on direction with micro-scale
+  // Initial transform offset based on direction
   const getTransform = () => {
-    if (isVisible) return 'translate3d(0, 0, 0) scale(1)';
+    if (isVisible) return 'translate3d(0, 0, 0)';
     switch (direction) {
       case 'up':
-        return 'translate3d(0, 24px, 0) scale(0.98)';
+        return 'translate3d(0, 18px, 0)';
       case 'down':
-        return 'translate3d(0, -24px, 0) scale(0.98)';
+        return 'translate3d(0, -18px, 0)';
       case 'left':
-        return 'translate3d(24px, 0, 0) scale(0.98)';
+        return 'translate3d(18px, 0, 0)';
       case 'right':
-        return 'translate3d(-24px, 0, 0) scale(0.98)';
+        return 'translate3d(-18px, 0, 0)';
       case 'scale':
-        return 'scale(0.95)';
+        return 'scale(0.97)';
       default:
-        return 'translate3d(0, 16px, 0) scale(0.98)';
+        return 'translate3d(0, 14px, 0)';
     }
   };
 

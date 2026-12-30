@@ -47,6 +47,7 @@ export default function ThemeToggle() {
     const targetDark = !isDark;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const supportsViewTransition = typeof document.startViewTransition === 'function';
+    const root = document.documentElement;
 
     const commitThemeChange = () => {
       flushSync(() => setIsDark(targetDark));
@@ -54,25 +55,23 @@ export default function ThemeToggle() {
     };
 
     if (reduceMotion || !supportsViewTransition) {
+      root.classList.add('theme-fallback-transition');
       commitThemeChange();
+      window.setTimeout(() => {
+        root.classList.remove('theme-fallback-transition');
+      }, 220);
       return;
     }
 
-    // Measure the tapped button synchronously, before React releases currentTarget.
+    // Measure button center in viewport coordinates (works identically at any scrollY).
     const rect = e.currentTarget.getBoundingClientRect();
-    const rootRect = document.getElementById('root')?.getBoundingClientRect() ?? { left: 0, top: 0 };
     const hasVisibleRect = rect.width > 0 && rect.height > 0;
-    // Both rectangles share viewport coordinates; subtract to get shell-local pixels.
-    const x = (hasVisibleRect ? rect.left + rect.width / 2 : e.clientX) - rootRect.left;
-    const y = (hasVisibleRect ? rect.top + rect.height / 2 : e.clientY) - rootRect.top;
-    // Cover the visible viewport in shell coordinates, including when scrolled.
-    const viewportLeft = -rootRect.left;
-    const viewportTop = -rootRect.top;
+    const x = hasVisibleRect ? rect.left + rect.width / 2 : e.clientX;
+    const y = hasVisibleRect ? rect.top + rect.height / 2 : e.clientY;
     const endRadius = Math.hypot(
-      Math.max(Math.abs(x - viewportLeft), Math.abs(viewportLeft + window.innerWidth - x)),
-      Math.max(Math.abs(y - viewportTop), Math.abs(viewportTop + window.innerHeight - y))
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
     );
-    const root = document.documentElement;
     const directionClass = targetDark ? 'to-dark' : 'to-light';
 
     isTransitioningRef.current = true;
@@ -94,16 +93,16 @@ export default function ThemeToggle() {
           ? [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`]
           : [`circle(${endRadius}px at ${x}px ${y}px)`, `circle(0px at ${x}px ${y}px)`];
         const pseudoElement = targetDark
-          ? '::view-transition-new(theme-shell)'
-          : '::view-transition-old(theme-shell)';
+          ? '::view-transition-new(root)'
+          : '::view-transition-old(root)';
 
         root.animate(
           { clipPath },
           {
-            duration: 850,
+            duration: 520,
             easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
             fill: 'forwards',
-            pseudoElement
+            pseudoElement,
           }
         );
       })
@@ -126,7 +125,7 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-zinc-200/90 bg-white/90 text-zinc-800 shadow-xs backdrop-blur-md transition-all duration-200 hover:border-zinc-400 active:scale-90 dark:border-zinc-800/90 dark:bg-zinc-900/90 dark:text-zinc-100 dark:hover:border-zinc-600"
+      className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-zinc-200/90 bg-white/95 text-zinc-800 shadow-xs transition-transform duration-200 hover:border-zinc-400 active:scale-90 dark:border-zinc-800/90 dark:bg-zinc-900/95 dark:text-zinc-100 dark:hover:border-zinc-600"
     >
       <Sun
         aria-hidden="true"

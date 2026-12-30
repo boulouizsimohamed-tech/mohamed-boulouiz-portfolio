@@ -48,10 +48,10 @@ export default function Navbar({ onOpenResume, onOpenCommandPalette }) {
   return (
     <header
       style={{ transform: 'translateZ(0)', WebkitTransform: 'translateZ(0)' }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 select-none ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-[padding,background-color,border-color,box-shadow] duration-200 select-none ${
         isScrolled
-          ? 'py-2 sm:py-3 bg-white/95 dark:bg-[#070709]/95 backdrop-blur-xl border-b border-zinc-200/80 dark:border-zinc-800/80 shadow-[0_2px_15px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_25px_rgba(0,0,0,0.4)]'
-          : 'py-2.5 sm:py-5 bg-white/90 sm:bg-transparent dark:bg-[#070709]/90 sm:dark:bg-transparent backdrop-blur-xl sm:backdrop-blur-none border-b border-zinc-200/70 sm:border-transparent dark:border-zinc-800/70 sm:dark:border-transparent shadow-[0_1px_10px_rgba(0,0,0,0.03)] sm:shadow-none'
+          ? 'py-2 sm:py-3 bg-white/92 dark:bg-[#070709]/92 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80 shadow-[0_2px_15px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_25px_rgba(0,0,0,0.4)]'
+          : 'py-2.5 sm:py-5 bg-white/95 sm:bg-transparent dark:bg-[#070709]/95 sm:dark:bg-transparent border-b border-zinc-200/70 sm:border-transparent dark:border-zinc-800/70 sm:dark:border-transparent shadow-[0_1px_10px_rgba(0,0,0,0.03)] sm:shadow-none'
       }`}
     >
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
@@ -76,7 +76,7 @@ export default function Navbar({ onOpenResume, onOpenCommandPalette }) {
           </a>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 p-1.5 rounded-full border border-zinc-200/80 dark:border-zinc-800/80 bg-white/60 dark:bg-zinc-900/60 backdrop-blur-md shadow-xs" aria-label="Main Navigation">
+          <nav className="hidden md:flex items-center gap-1 p-1.5 rounded-full border border-zinc-200/80 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-900/90 shadow-xs" aria-label="Main Navigation">
             {navLinks.map((link) => (
               <a
                 key={link.href}
@@ -144,11 +144,11 @@ export default function Navbar({ onOpenResume, onOpenCommandPalette }) {
       {mobileMenuOpen && (
         <div
           onClick={() => setMobileMenuOpen(false)}
-          className="mobile-menu-overlay fixed inset-0 top-[52px] sm:top-[60px] z-40 bg-black/60 backdrop-blur-md md:hidden"
+          className="mobile-menu-overlay fixed inset-0 top-[52px] sm:top-[60px] z-40 bg-black/60 backdrop-blur-sm md:hidden"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="mobile-menu-panel border-b border-zinc-200/90 dark:border-zinc-800/90 bg-white/95 dark:bg-[#0c0c10]/95 backdrop-blur-2xl px-5 pt-4 pb-6 shadow-2xl space-y-4 rounded-b-3xl"
+            className="mobile-menu-panel border-b border-zinc-200/90 dark:border-zinc-800/90 bg-white/98 dark:bg-[#0c0c10]/98 px-5 pt-4 pb-6 shadow-2xl space-y-4 rounded-b-3xl"
           >
             <div className="flex flex-col space-y-1.5">
               {navLinks.map((link, idx) => {

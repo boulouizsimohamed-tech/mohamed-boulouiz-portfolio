@@ -312,7 +312,7 @@ export default function Contact() {
           {/* Right Column: Clean Contact Form */}
           <div className="lg:col-span-7">
             <ScrollReveal direction="left" delay={200}>
-            <div className="p-6 sm:p-10 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 backdrop-blur-md shadow-2xl premium-card">
+            <div className="p-6 sm:p-10 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/90 dark:bg-zinc-900/60 shadow-2xl premium-card">
               <h3 className="font-display font-extrabold text-2xl text-zinc-950 dark:text-white mb-2">
                 {t.contact.formTitle}
               </h3>

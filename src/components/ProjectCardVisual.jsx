@@ -26,7 +26,7 @@ export default function ProjectCardVisual({ demoType, accentColor, title }) {
   return (
     <div className="relative w-full h-56 sm:h-64 rounded-xl overflow-hidden bg-gradient-to-b from-zinc-950 to-zinc-900 p-4 flex flex-col justify-between border border-zinc-800 text-white select-none">
       {/* Ambient glow */}
-      <div className="absolute top-0 right-0 w-36 h-36 bg-purple-500/10 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-tr from-purple-500/15 via-transparent to-pink-500/15 pointer-events-none" />
 
       {/* Top */}
       <div className="flex items-center justify-between text-xs">

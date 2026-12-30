@@ -51,7 +51,7 @@ export default function BoDownloaderVisual() {
         className="group/downloader relative aspect-[16/9] w-full rounded-xl overflow-hidden bg-zinc-950 border border-amber-500/30 shadow-[0_0_25px_rgba(245,158,11,0.15)] hover:border-amber-400/50 hover:shadow-[0_0_35px_rgba(245,158,11,0.25)] transition-all duration-300 cursor-pointer select-none"
       >
         {/* Ambient glow background */}
-        <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-tr from-amber-500/10 via-transparent to-transparent pointer-events-none" />
 
         {/* Banner Image */}
         <img

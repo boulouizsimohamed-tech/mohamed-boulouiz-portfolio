@@ -126,7 +126,7 @@ export default function BannerCarousel({
         aria-label={`${brandLabel} Showcase`}
         className={`group/carousel relative aspect-[16/9] w-full rounded-xl overflow-hidden bg-zinc-950 border ${theme.container} transition-all duration-300 cursor-pointer select-none`}
       >
-        <div className={`absolute top-0 right-0 w-48 h-48 ${theme.glowBg} rounded-full blur-3xl pointer-events-none`} />
+        <div className={`absolute inset-0 ${theme.glowBg} opacity-40 pointer-events-none`} />
 
         <div
           className="flex h-full w-full transition-transform duration-500 ease-out"
