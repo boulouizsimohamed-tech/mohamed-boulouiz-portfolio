@@ -72,15 +72,18 @@ export default function ThemeToggle() {
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
+    // Dark -> Light expands outward on new(root); Light -> Dark collapses inward on old(root)
+    const isExpandingToLight = !targetDark;
+    const directionClass = isExpandingToLight ? 'theme-transition-expand' : 'theme-transition-collapse';
 
     isTransitioningRef.current = true;
-    root.classList.add('theme-transitioning');
+    root.classList.add('theme-transitioning', directionClass);
 
     let transition;
     try {
       transition = document.startViewTransition(commitThemeChange);
     } catch {
-      root.classList.remove('theme-transitioning');
+      root.classList.remove('theme-transitioning', 'theme-transition-expand', 'theme-transition-collapse');
       isTransitioningRef.current = false;
       commitThemeChange();
       return;
@@ -88,18 +91,20 @@ export default function ThemeToggle() {
 
     transition.ready
       .then(() => {
+        const clipPath = isExpandingToLight
+          ? [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`]
+          : [`circle(${endRadius}px at ${x}px ${y}px)`, `circle(0px at ${x}px ${y}px)`];
+        const pseudoElement = isExpandingToLight
+          ? '::view-transition-new(root)'
+          : '::view-transition-old(root)';
+
         root.animate(
-          {
-            clipPath: [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${endRadius}px at ${x}px ${y}px)`,
-            ],
-          },
+          { clipPath },
           {
             duration: 750,
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             fill: 'forwards',
-            pseudoElement: '::view-transition-new(root)',
+            pseudoElement,
           }
         );
       })
@@ -110,7 +115,7 @@ export default function ThemeToggle() {
     transition.finished
       .catch(() => {})
       .finally(() => {
-        root.classList.remove('theme-transitioning');
+        root.classList.remove('theme-transitioning', 'theme-transition-expand', 'theme-transition-collapse');
         isTransitioningRef.current = false;
       });
   };
