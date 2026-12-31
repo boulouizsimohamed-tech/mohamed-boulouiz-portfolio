@@ -39,6 +39,10 @@ html.theme-transitioning *::after {
   animation-play-state: paused !important;
 }
 
+html.theme-transitioning .profile-card {
+  transform-style: flat !important;
+}
+
 html.theme-fallback-transition body {
   transition: background-color 200ms ease, color 200ms ease;
 }

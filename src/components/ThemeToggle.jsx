@@ -101,8 +101,8 @@ export default function ThemeToggle() {
         root.animate(
           { clipPath },
           {
-            duration: 750,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            duration: 950,
+            easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
             fill: 'forwards',
             pseudoElement,
           }
