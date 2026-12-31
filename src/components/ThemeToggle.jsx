@@ -72,16 +72,15 @@ export default function ThemeToggle() {
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
-    const directionClass = targetDark ? 'to-dark' : 'to-light';
 
     isTransitioningRef.current = true;
-    root.classList.add('theme-transitioning', directionClass);
+    root.classList.add('theme-transitioning');
 
     let transition;
     try {
       transition = document.startViewTransition(commitThemeChange);
     } catch {
-      root.classList.remove('theme-transitioning', 'to-dark', 'to-light');
+      root.classList.remove('theme-transitioning');
       isTransitioningRef.current = false;
       commitThemeChange();
       return;
@@ -89,20 +88,18 @@ export default function ThemeToggle() {
 
     transition.ready
       .then(() => {
-        const clipPath = targetDark
-          ? [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`]
-          : [`circle(${endRadius}px at ${x}px ${y}px)`, `circle(0px at ${x}px ${y}px)`];
-        const pseudoElement = targetDark
-          ? '::view-transition-new(root)'
-          : '::view-transition-old(root)';
-
         root.animate(
-          { clipPath },
           {
-            duration: 520,
-            easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 750,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             fill: 'forwards',
-            pseudoElement,
+            pseudoElement: '::view-transition-new(root)',
           }
         );
       })
@@ -113,7 +110,7 @@ export default function ThemeToggle() {
     transition.finished
       .catch(() => {})
       .finally(() => {
-        root.classList.remove('theme-transitioning', 'to-dark', 'to-light');
+        root.classList.remove('theme-transitioning');
         isTransitioningRef.current = false;
       });
   };
