@@ -17,7 +17,7 @@
 
 - **Developer:** Mohamed Boulouiz
 - **Location:** Taza, Morocco (UTC+1)
-- **Education:** Digital Development & Information Technology at **OFPPT** (Specialized in Full-Stack Web Development, Mobile Development & Digital Product Design).
+- **Education:** Digital Development & Information Technology at **OFPPT** (Specialized in Full-Stack Web Development, Mobile Development & UI/UX Designer).
 - **Core Philosophy:** Minimalist, luxury aesthetics with defensive architecture, normalized relational schemas, and offline-first mobile performance.
 
 ---
