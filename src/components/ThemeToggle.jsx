@@ -74,7 +74,7 @@ export default function ThemeToggle() {
     );
     // Dark -> Light expands outward on new(root); Light -> Dark collapses inward on old(root)
     const isExpandingToLight = !targetDark;
-    const directionClass = isExpandingToLight ? 'theme-transition-expand' : 'theme-transition-collapse';
+    const directionClass = isExpandingToLight ? 'theme-expand' : 'theme-collapse';
 
     isTransitioningRef.current = true;
     root.classList.add('theme-transitioning', directionClass);
@@ -83,7 +83,7 @@ export default function ThemeToggle() {
     try {
       transition = document.startViewTransition(commitThemeChange);
     } catch {
-      root.classList.remove('theme-transitioning', 'theme-transition-expand', 'theme-transition-collapse');
+      root.classList.remove('theme-transitioning', 'theme-expand', 'theme-collapse');
       isTransitioningRef.current = false;
       commitThemeChange();
       return;
@@ -115,7 +115,7 @@ export default function ThemeToggle() {
     transition.finished
       .catch(() => {})
       .finally(() => {
-        root.classList.remove('theme-transitioning', 'theme-transition-expand', 'theme-transition-collapse');
+        root.classList.remove('theme-transitioning', 'theme-expand', 'theme-collapse');
         isTransitioningRef.current = false;
       });
   };

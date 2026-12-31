@@ -4,32 +4,27 @@
 
 :root { view-transition-name: root; }
 
-/* Keep viewport-locked snapshots so theme toggle never snaps/glitches when scrolled. */
-::view-transition-group(root) {
-  animation: none;
-}
-
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  position: fixed;
-  inset: 0;
   animation: none;
   mix-blend-mode: normal;
   display: block;
 }
 
-html.theme-transition-expand::view-transition-old(root) {
-  z-index: 1;
-}
-html.theme-transition-expand::view-transition-new(root) {
+/* Dark -> Light (Expand): NEW light layer on top */
+html.theme-expand::view-transition-new(root) {
   z-index: 9999;
+}
+html.theme-expand::view-transition-old(root) {
+  z-index: 1;
 }
 
-html.theme-transition-collapse::view-transition-new(root) {
-  z-index: 1;
-}
-html.theme-transition-collapse::view-transition-old(root) {
+/* Light -> Dark (Collapse): OLD light layer on top */
+html.theme-collapse::view-transition-old(root) {
   z-index: 9999;
+}
+html.theme-collapse::view-transition-new(root) {
+  z-index: 1;
 }
 
 html.theme-transitioning *,
